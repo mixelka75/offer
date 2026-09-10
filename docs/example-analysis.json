@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "name": "Анна",
+    "role": "Android-разработчик",
+    "summary": "Создаю Android-приложения на Kotlin.",
+    "skills": ["Kotlin", "Jetpack Compose"]
+  },
+  "facts": [
+    {
+      "id": "example-1",
+      "title": "Каталог товаров",
+      "detail": "Перевела каталог на Jetpack Compose и добавила обработку ошибок загрузки.",
+      "skills": ["Jetpack Compose"],
+      "confirmed": true
+    }
+  ],
+  "job": {
+    "id": "example-job",
+    "title": "Android-разработчик",
+    "company": "Демонстрационная компания",
+    "requirements": ["Kotlin", "Jetpack Compose", "Room"]
+  }
+}
