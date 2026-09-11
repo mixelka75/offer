@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Offer"
-include(":app", ":core", ":server")
+include(":app", ":core")

@@ -26,8 +26,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun Pill(text: String, color: Color = Line, textColor: Color = Ink, icon: ImageVector? = null) {
-    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(color).padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+fun Pill(text: String, color: Color = MaterialTheme.colorScheme.secondaryContainer, textColor: Color = MaterialTheme.colorScheme.onSecondaryContainer, icon: ImageVector? = null) {
+    Row(Modifier.clip(CircleShape).background(color).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (icon != null) Icon(icon, null, Modifier.size(13.dp), textColor)
         Text(text, style = MaterialTheme.typography.labelMedium, color = textColor)
     }
@@ -43,15 +43,27 @@ fun stageColor(stage: Stage): Color = when (stage) {
 }
 
 @Composable
-fun OfferCard(modifier: Modifier = Modifier, color: Color = White, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = color, border = if (color == White) BorderStroke(1.dp, Line.copy(alpha = .65f)) else null) {
+fun OfferCard(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val body: @Composable () -> Unit = {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+    if (onClick == null) {
+        Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = color, content = body)
+    } else {
+        Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), enabled = enabled,
+            shape = RoundedCornerShape(28.dp), color = color, content = body)
     }
 }
 
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = Icons.Outlined.ArrowOutward, onClick: () -> Unit) {
-    Button(onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = RoundedCornerShape(15.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = White), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)) {
+    Button(onClick, modifier.heightIn(min = 56.dp), enabled = enabled, shape = CircleShape, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)) {
         Text(text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
         if (icon != null) { Spacer(Modifier.width(10.dp)); Icon(icon, null, Modifier.size(20.dp)) }
     }
@@ -68,27 +80,29 @@ fun SectionTitle(title: String, action: String? = null, onAction: () -> Unit = {
 @Composable
 fun PageTitle(eyebrow: String, title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(eyebrow.uppercase(Locale.forLanguageTag("ru")), style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp, color = Muted)
+        Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(title, style = MaterialTheme.typography.headlineLarge)
-        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted)
+        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 fun EmptyState(title: String, body: String, action: String, icon: ImageVector = Icons.Outlined.WorkOutline, onAction: () -> Unit) {
     OfferCard {
-        Box(Modifier.size(52.dp).clip(RoundedCornerShape(17.dp)).background(Lime), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(26.dp)) }
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(17.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
         Text(title, style = MaterialTheme.typography.titleLarge)
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = Muted)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         PrimaryButton(action, Modifier.fillMaxWidth(), onClick = onAction)
     }
 }
 
 @Composable
 fun CompanyMark(company: String, modifier: Modifier = Modifier) {
-    val colors = listOf(Lilac, Color(0xFFE0EBF2), Color(0xFFF7E9D5), Lime)
-    Box(modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors[(company.hashCode() and Int.MAX_VALUE) % colors.size]), contentAlignment = Alignment.Center) {
-        Text(company.take(1).uppercase(), fontWeight = FontWeight.SemiBold, fontSize = 23.sp)
+    val scheme = MaterialTheme.colorScheme
+    val colors = listOf(scheme.secondaryContainer to scheme.onSecondaryContainer, scheme.tertiaryContainer to scheme.onTertiaryContainer, scheme.primaryContainer to scheme.onPrimaryContainer)
+    val (container, foreground) = colors[(company.hashCode() and Int.MAX_VALUE) % colors.size]
+    Box(modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(container), contentAlignment = Alignment.Center) {
+        Text(company.substringAfter('«').take(1).uppercase(), color = foreground, fontWeight = FontWeight.Medium, fontSize = 23.sp)
     }
 }
 
@@ -99,7 +113,7 @@ fun JobCard(job: Job, onClick: () -> Unit) {
             CompanyMark(job.company)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(job.company, style = MaterialTheme.typography.titleMedium)
-                Text(job.location, style = MaterialTheme.typography.bodySmall, color = Muted)
+                Text(job.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Outlined.NorthEast, null, Modifier.size(19.dp), Muted)
         }
@@ -107,16 +121,16 @@ fun JobCard(job: Job, onClick: () -> Unit) {
         Text(job.salary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Pill(job.stage.title, stageColor(job.stage))
-            if (job.demo) Text("Демовакансия", style = MaterialTheme.typography.bodySmall, color = Muted)
+            if (job.demo) Text("Демовакансия", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-fun InfoNote(text: String, icon: ImageVector = Icons.Outlined.Info, color: Color = Color(0xFFECEEE5)) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(color).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(icon, null, Modifier.size(17.dp), Forest)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = Forest)
+fun InfoNote(text: String, icon: ImageVector = Icons.Outlined.Info, color: Color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(color).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(icon, null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
