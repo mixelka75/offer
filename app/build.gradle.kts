@@ -29,13 +29,14 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("offerApiBaseUrl").getOrElse("https://api.offer.example")}\"")
         }
-        // Optimized local USB build; same signing key/application ID preserves installed data.
+        // Optimized build for a physical phone; same signing key/application ID preserves installed data.
+        // Talks to the hosted test API by default; -PofferPhoneApiBaseUrl=http://127.0.0.1:8080 for USB + adb reverse.
         create("phone") {
             initWith(getByName("release"))
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080\"")
+            buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("offerPhoneApiBaseUrl").getOrElse("https://offer.mxl.wtf")}\"")
         }
     }
     testOptions { unitTests.isIncludeAndroidResources = true }

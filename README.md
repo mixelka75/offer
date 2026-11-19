@@ -37,12 +37,11 @@ Debug API по умолчанию: `http://10.0.2.2:8080`. Его можно и�
 
 ```bash
 ./scripts/gradle-local.sh :app:assemblePhone
-adb -s PHONE_SERIAL reverse tcp:8080 tcp:8080
 adb -s PHONE_SERIAL install -r app/build/outputs/apk/phone/app-phone.apk
 adb -s PHONE_SERIAL shell am start -n ru.offer.app/.MainActivity
 ```
 
-Она подписана тем же локальным debug-ключом, поэтому обновляет debug-приложение с сохранением данных. Сервер по умолчанию — `http://127.0.0.1:8080`; HTTP разрешён только для loopback и адреса хоста эмулятора. Для API нужен USB с `adb reverse`. Это локальная сборка, не предназначенная для публикации. Плавность следует оценивать на ней, а не под отладчиком. Каталоги используют `LazyColumn` со стабильными ключами; фильтры и место прокрутки сохраняются при переходах.
+Она подписана тем же локальным debug-ключом, поэтому обновляет debug-приложение с сохранением данных. Сервер по умолчанию — тестовый стенд `https://offer.mxl.wtf`, USB для работы с API не нужен. Для локального API: `./scripts/gradle-local.sh :app:assemblePhone -PofferPhoneApiBaseUrl=http://127.0.0.1:8080` и `adb -s PHONE_SERIAL reverse tcp:8080 tcp:8080`; HTTP разрешён только для loopback и адреса хоста эмулятора. Это локальная сборка, не предназначенная для публикации. Плавность следует оценивать на ней, а не под отладчиком. Каталоги используют `LazyColumn` со стабильными ключами; фильтры и место прокрутки сохраняются при переходах.
 
 Для release задать реальный HTTPS-адрес: `./scripts/gradle-local.sh :app:assembleRelease -PofferApiBaseUrl=https://api.your-domain.example`. Адрес-заглушка по умолчанию не является работающим публичным сервером. В публичной release-сборке HTTP запрещён. Публикация и подпись release отдельно.
 
