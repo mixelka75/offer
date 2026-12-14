@@ -8,6 +8,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+val patch = providers.gradleProperty("offerPatch").map(String::toInt).getOrElse(1)
+
 val signingPropsFile =
     providers
         .gradleProperty("offerSigningProperties")
@@ -29,8 +31,8 @@ android {
         applicationId = "ru.offer.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 2 + patch
+        versionName = "0.2.$patch"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     androidResources { localeFilters += listOf("ru") }
@@ -73,10 +75,7 @@ android {
                 "\"${providers.gradleProperty("offerApiBaseUrl").getOrElse("https://offer.mxl.wtf")}\"",
             )
         }
-        // Optimized build for a physical phone; same signing key/application ID preserves installed
-        // data.
-        // Talks to the hosted test API by default; -PofferPhoneApiBaseUrl=http://127.0.0.1:8080 for
-        // USB + adb reverse.
+        // Устанавливается поверх debug с тем же локальным ключом.
         create("phone") {
             initWith(getByName("release"))
             isDebuggable = false

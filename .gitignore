@@ -9,3 +9,8 @@ captures/
 .DS_Store
 
 .kotlin/
+
+*.jks
+*.keystore
+*.p12
+keystore.properties
