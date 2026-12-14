@@ -2,6 +2,8 @@
 
 Android-приложение на Kotlin/Compose: от выбора профессии до пробного отклика и разговора с HR. Go-бэкенд находится в отдельном репозитории рядом: `/home/mixel/projects/offer-backend`.
 
+[Макеты и проектирование интерфейса](docs/design/) · [Прототип в Figma](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-931&node-id=27-1488&starting-point-node-id=27-1488&scaling=scale-down) · [Запись работы приложения](https://github.com/mixelka75/offer/releases/download/v0.2.0/offer-demo.mp4)
+
 ## Сценарии версии 0.2
 
 - Два старта: «Не знаю, кем работать» и «Уже выбрал направление». Профессия, образование и опыт необязательны для профиля.
