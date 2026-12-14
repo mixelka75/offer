@@ -2,9 +2,18 @@
 
 За направление UI/UX в команде отвечает Мария Басынина. Здесь собраны материалы по проектированию интерфейса и выгрузка из [рабочего файла Figma](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=27-1488). В ранних макетах остались варианты оформления, которые команда пробовала до версии 0.2.0.
 
-## Просмотр без Figma
+## Макеты и прототипы в Figma
 
-Если Figma запрашивает доступ или не находит файл, скачайте [проект в ZIP](https://github.com/mixelka75/offer/archive/refs/heads/main.zip), распакуйте и откройте [docs/design/prototype.html](prototype.html) в браузере. Можно пройти тренировку, заполнить резюме на учебном примере или посмотреть концепцию голосового ответа. Файл использует изображения из соседних папок screens и concepts.
+| Сценарий | Макеты | Интерактивный прототип |
+| --- | --- | --- |
+| Поиск стажировки и подготовка к собеседованию | [32 экрана](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=27-1488) | [Начать с главной](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-931&node-id=27-1488&starting-point-node-id=27-1488&scaling=scale-down) |
+| Вакансии с рынка и голосовые ответы, пока отсутствуют в Android | [8 экранов](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=26-157) | [Выбрать вакансию](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-932&node-id=26-157&starting-point-node-id=26-157&scaling=scale-down) |
+
+[Карта участников, персоны, истории и UML](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=28-155) · [Компоненты](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=25-213) · [Мудборд](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=25-511)
+
+## Просмотр без сети
+
+Заранее скачайте [проект в ZIP](https://github.com/mixelka75/offer/archive/refs/heads/main.zip), распакуйте и откройте [docs/design/prototype.html](prototype.html) в браузере. Можно пройти тренировку, заполнить резюме на учебном примере или посмотреть концепцию голосового ответа. Файл использует изображения из соседних папок `screens` и `concepts`.
 
 ## Как пройти тренировку
 

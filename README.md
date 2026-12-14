@@ -1,8 +1,10 @@
 # Оффер — симулятор поиска работы
 
-Android-приложение на Kotlin/Compose: от выбора профессии до пробного отклика и разговора с HR. Go-бэкенд находится в отдельном репозитории рядом: `/home/mixel/projects/offer-backend`.
+Android-приложение на Kotlin/Compose: от выбора профессии до пробного отклика и разговора с HR. Сервер на Go находится в отдельном репозитории.
 
-[Макеты и проектирование интерфейса](docs/design/) · [Прототип в Figma](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-931&node-id=27-1488&starting-point-node-id=27-1488&scaling=scale-down) · [Запись работы приложения](https://github.com/mixelka75/offer/releases/download/v0.2.0/offer-demo.mp4)
+[Релиз 0.2.0](https://github.com/mixelka75/offer/releases/tag/v0.2.0) · [Видеозапись](https://github.com/mixelka75/offer/releases/download/v0.2.0/offer-demo.mp4) · [Сервер](https://github.com/mixelka75/offer-backend) · [Проектирование интерфейса](docs/design/)
+
+В Figma можно [открыть макеты Android](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=27-1488) или [пройти тренировку](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-931&node-id=27-1488&starting-point-node-id=27-1488&scaling=scale-down). Отдельно собраны [экраны, которых пока нет в приложении](https://www.figma.com/design/1oKQtXZEvSUGxMTRr5jwwH/Offer?node-id=26-157), и [прототип с голосовым ответом](https://www.figma.com/proto/1oKQtXZEvSUGxMTRr5jwwH/Offer?page-id=24-932&node-id=26-157&starting-point-node-id=26-157&scaling=scale-down).
 
 ## Сценарии версии 0.2
 
