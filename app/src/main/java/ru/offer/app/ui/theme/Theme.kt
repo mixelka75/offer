@@ -34,7 +34,7 @@ enum class ThemeMode(val key: String, val label: String) {
     }
 }
 
-/** Semantic and brand-editorial color tokens complementing Material 3 [ColorScheme]. */
+/** App colors that supplement the Material 3 [ColorScheme]. */
 @Immutable
 data class OfferExtraColors(
     val heroContainer: Color,

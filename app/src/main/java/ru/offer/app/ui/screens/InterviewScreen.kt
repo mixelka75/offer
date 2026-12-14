@@ -53,13 +53,11 @@ import ru.offer.app.data.ChatMessage
 import ru.offer.app.data.DraftStore
 import ru.offer.app.data.Simulation
 import ru.offer.app.ui.components.CompanyMark
-import ru.offer.app.ui.components.MetricRing
+import ru.offer.app.ui.components.Pill
 import ru.offer.app.ui.components.PrimaryButton
 import ru.offer.app.ui.theme.OfferTokens
 
-/**
- * Practice interview: flagship full-height messenger with inline capsule composer & ring counter.
- */
+/** Interview history, reply field and number of submitted answers. */
 @Composable
 fun InterviewScreen(
     simulation: Simulation,
@@ -78,7 +76,6 @@ fun InterviewScreen(
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
     val scroll = rememberScrollState()
-    val answers = simulation.messages.count { it.role == "user" }
 
     LaunchedEffect(simulation.messages.size, busy) {
         withFrameNanos {}
@@ -86,7 +83,6 @@ fun InterviewScreen(
     }
 
     Column(modifier.fillMaxSize().background(colors.surface)) {
-        // Unified compact messenger top bar
         Surface(color = extra.cardSurface, contentColor = colors.onSurface) {
             Column {
                 Row(
@@ -133,21 +129,12 @@ fun InterviewScreen(
                             )
                         }
                     }
-                    MetricRing(
-                        progress =
-                            if (simulation.finished) 1f else (answers / 7f).coerceIn(0.1f, 0.95f),
-                        centerText = if (simulation.finished) "✓" else "$answers/7",
-                        size = 40.dp,
-                        strokeWidth = 3.5.dp,
-                        progressColor = colors.primary,
-                        textColor = colors.onSurface,
-                    )
+                    Pill(simulation.interviewStatus())
                 }
                 HorizontalDivider(color = extra.cardBorder)
             }
         }
 
-        // Scrollable chat thread
         Column(
             Modifier.weight(1f)
                 .fillMaxWidth()
@@ -213,7 +200,6 @@ fun InterviewScreen(
     }
 }
 
-/** Sleek modern inline messenger composer — frees ~120dp of chat viewport vs stacked forms. */
 @Composable
 private fun MessengerComposer(
     simulation: Simulation,
@@ -241,7 +227,6 @@ private fun MessengerComposer(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Floating coach quick-action chip
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Surface(
                 onClick = onHint,
@@ -262,7 +247,6 @@ private fun MessengerComposer(
             }
         }
 
-        // Inline pill input + circular send button
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
@@ -414,3 +398,7 @@ private fun TypingBubble() {
         }
     }
 }
+
+// The server decides when to finish. The number of questions varies between sessions.
+internal fun Simulation.interviewStatus(): String =
+    if (finished) "Завершено" else "Ответов: ${messages.count { it.role == "user" }}"

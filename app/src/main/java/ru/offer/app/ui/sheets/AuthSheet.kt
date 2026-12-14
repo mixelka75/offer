@@ -45,10 +45,7 @@ import ru.offer.app.ui.theme.OfferTokens
 /** Same rule as the server: at least 10 characters (code points, not UTF-16 units). */
 private const val MIN_PASSWORD_LENGTH = 10
 
-/**
- * Sign-in and registration in one compact sheet with an instant mode pill switch. The password is
- * kept only in memory, never in drafts or saved state.
- */
+/** The password stays in memory and is excluded from drafts and saved state. */
 @Composable
 fun AuthSheet(
     busy: Boolean,
@@ -83,8 +80,8 @@ fun AuthSheet(
     OfferSheet(
         title = if (register) "Создать аккаунт" else "С возвращением",
         subtitle =
-            if (register) "Сохраняй резюме, тренировки и свои следующие шаги."
-            else "Продолжи свой путь к новой работе.",
+            if (register) "В аккаунте сохранятся резюме, отклики и тренировки."
+            else "Войди, чтобы открыть свои резюме и отклики.",
         busy = busy,
         onClose = onClose,
         actions = {
@@ -153,7 +150,8 @@ fun AuthSheet(
                 if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
             supportingText = {
                 val hint =
-                    if (register) "Не менее 10 символов. Сохрани пароль: восстановления пока нет."
+                    if (register)
+                        "Минимум 10 символов. Сохрани пароль. Восстановить его пока нельзя."
                     else "Не менее 10 символов"
                 Text(
                     if (passwordLength in 1 until MIN_PASSWORD_LENGTH)

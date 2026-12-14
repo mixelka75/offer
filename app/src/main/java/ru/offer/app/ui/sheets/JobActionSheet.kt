@@ -151,7 +151,7 @@ fun JobActionSheet(
                     minLines = 3,
                 )
                 InfoNote(
-                    "Без ответа работодателя причины отказа неизвестны. ИИ проверит несоответствия и предложит гипотезы."
+                    "Без ответа работодателя ИИ сможет только предположить, почему тебе отказали."
                 )
             }
             if (action == JobAction.TrackApplication) {
@@ -172,7 +172,7 @@ fun JobActionSheet(
             }
             if (usesAi && selected?.confirmed != true) {
                 InfoNote(
-                    "Для ИИ открой резюме, проверь факты и сохрани подтверждённую версию.",
+                    "Открой резюме, подтверди факты и сохрани версию для разбора с ИИ.",
                     color = extra.warningContainer,
                     contentColor = extra.onWarningContainer,
                 )
@@ -192,10 +192,10 @@ private fun JobAction.title() =
 
 private fun JobAction.subtitle() =
     when (this) {
-        JobAction.Compare -> "Проверим совпадения и пробелы по требованиям вакансии"
+        JobAction.Compare -> "Сравним твой опыт с требованиями вакансии"
         JobAction.Practice -> "Симуляция собеседования в чате с ИИ-рекрутером"
         JobAction.ReviewRejection -> "Найдём возможные причины и подскажем, что улучшить"
-        JobAction.TrackApplication -> "Личный журнал: сообщения работодателю не отправляются"
+        JobAction.TrackApplication -> "Добавим запись в журнал. Работодатель её не получит."
     }
 
 private fun JobAction.buttonLabel() =

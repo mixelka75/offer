@@ -91,10 +91,9 @@ import ru.offer.app.data.Report
 import ru.offer.app.data.Resume
 import ru.offer.app.ui.theme.OfferTokens
 
-/** Bottom clearance so scrollable content glides cleanly past the floating capsule dock. */
+/** Extra scroll space to keep the last item above the navigation bar. */
 val FloatingDockBottomPadding = 104.dp
 
-/** Maps a catalog direction id to a clear, recognizable icon. */
 fun directionIcon(id: String): ImageVector =
     when (id) {
         "food" -> Icons.Outlined.Restaurant
@@ -112,7 +111,6 @@ fun directionIcon(id: String): ImageVector =
         else -> Icons.Outlined.WorkOutline
     }
 
-/** Maps a report kind to a meaningful icon. */
 fun reportIcon(kind: String): ImageVector =
     when (kind) {
         "discovery" -> Icons.Outlined.AutoAwesome
@@ -123,7 +121,6 @@ fun reportIcon(kind: String): ImageVector =
         else -> Icons.Outlined.Forum
     }
 
-/** Custom circular progress ring drawn on Canvas for readiness and AI budget gauges. */
 @Composable
 fun MetricRing(
     progress: Float,
@@ -447,7 +444,6 @@ fun SectionTitle(
     }
 }
 
-/** Crisp top navigation bar used by detail screens. */
 @Composable
 fun DetailTopBar(
     backText: String,
@@ -699,7 +695,6 @@ fun StepCheckbox(step: String, done: Boolean, enabled: Boolean = true, onToggle:
     }
 }
 
-/** Clean clickable preview row for a saved AI report. */
 @Composable
 fun ReportPreviewCard(report: Report, title: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -742,7 +737,6 @@ fun ReportPreviewCard(report: Report, title: String, onClick: () -> Unit) {
     }
 }
 
-/** Editorial paper CV sheet with dark masthead band and structured skill tags. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ResumeDocumentCard(resume: Resume, modifier: Modifier = Modifier) {
@@ -754,7 +748,6 @@ fun ResumeDocumentCard(resume: Resume, modifier: Modifier = Modifier) {
         verticalSpacing = 0.dp,
         shape = RoundedCornerShape(26.dp),
     ) {
-        // Editorial dark masthead band
         Column(
             Modifier.fillMaxWidth()
                 .background(extra.heroContainer)

@@ -64,7 +64,6 @@ private val experienceFilters =
 private val formatFilters =
     listOf("" to "Любой формат") + listOf("Удалённо", "Сменный график", "Офис").map { it to it }
 
-/** "Работы" tab: search-first visual discovery feed with title-first editorial job tickets. */
 @Composable
 fun JobsScreen(
     catalog: Catalog,
@@ -289,10 +288,6 @@ private fun UnifiedSearchBar(
     )
 }
 
-/**
- * Title-first editorial job ticket: job role & salary lead, requirements as crisp tags, company
- * footer.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VacancyTicketCard(job: Vacancy, onOpen: () -> Unit) {

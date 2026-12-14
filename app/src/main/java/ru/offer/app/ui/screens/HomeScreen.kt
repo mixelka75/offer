@@ -3,17 +3,12 @@ package ru.offer.app.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,21 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.ArrowOutward
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,21 +46,14 @@ import ru.offer.app.data.Catalog
 import ru.offer.app.data.Report
 import ru.offer.app.data.latestResumes
 import ru.offer.app.ui.Tab
-import ru.offer.app.ui.components.MetricRing
 import ru.offer.app.ui.components.OfferCard
-import ru.offer.app.ui.components.Pill
 import ru.offer.app.ui.components.PrimaryButton
 import ru.offer.app.ui.components.ReportPreviewCard
 import ru.offer.app.ui.components.ScreenColumn
 import ru.offer.app.ui.components.SectionTitle
 import ru.offer.app.ui.components.StepCheckbox
-import ru.offer.app.ui.components.directionIcon
 import ru.offer.app.ui.theme.OfferTokens
 
-/**
- * "Мой путь" tab: editorial bento studio with custom Canvas readiness visuals, asymmetric start
- * tiles, 3-up journey strip, action checklist and saved AI insights.
- */
 @Composable
 fun HomeScreen(
     state: CareerState,
@@ -96,45 +77,53 @@ fun HomeScreen(
     val totalJobs = catalog.jobs.size + state.jobs.size
 
     ScreenColumn(modifier) {
-        HomeMasthead(auth = auth, busy = busy, onRefresh = onRefresh, onOpenProfile = onOpenProfile)
+        HomeHeader(auth = auth, busy = busy, onRefresh = onRefresh, onOpenProfile = onOpenProfile)
 
-        if (!hasProfile) {
-            GuestEditorialStage(
-                directionCount = catalog.directions.size,
-                totalJobs = totalJobs,
-                exampleResumesCount = catalog.resumes.size,
-                onEditProfile = onEditProfile,
-                onChooseDirection = onChooseDirection,
-                onOpenJobs = { onOpenTab(Tab.Jobs) },
-            )
+        if (hasProfile) {
+            ProfileSummary(profile, busy, onDiscoverDirections, onEditProfile)
         } else {
-            val directionTitle =
-                catalog.directions.find { it.id == profile.direction }?.title
-                    ?: profile.direction.ifBlank { "Выбираю" }
-            ActiveBentoStage(
-                profile = profile,
-                directionTitle = directionTitle,
-                resumeCount = resumeCount,
-                simulationCount = simulationCount,
-                busy = busy,
-                onDiscoverDirections = onDiscoverDirections,
-                onEditProfile = onEditProfile,
-                onChooseDirection = onChooseDirection,
+            CareerStart(onEditProfile)
+        }
+        val direction = catalog.directions.find { it.id == profile.direction }
+        OfferCard(contentPadding = PaddingValues(0.dp), verticalSpacing = 0.dp) {
+            HomeLink(
+                icon = Icons.Outlined.NearMe,
+                title = direction?.title ?: "Уже выбрал направление",
+                detail =
+                    when {
+                        auth == null -> "Войти и указать профессию"
+                        direction == null -> "Выбрать сферу работы"
+                        else -> "Изменить направление"
+                    },
+                onClick = onChooseDirection,
+            )
+            HomeLink(
+                icon = Tab.Jobs.icon,
+                title = "Вакансии",
+                detail = "В каталоге: $totalJobs",
+                onClick = { onOpenTab(Tab.Jobs) },
+            )
+            HomeLink(
+                icon = Tab.Resumes.icon,
+                title = if (resumeCount == 0) "Примеры резюме" else "Мои резюме",
+                detail =
+                    if (resumeCount == 0) "Посмотреть, как описать опыт"
+                    else "Сохранено: $resumeCount",
+                onClick = { onOpenTab(Tab.Resumes) },
+            )
+            HomeLink(
+                icon = Tab.Applications.icon,
+                title = if (simulationCount == 0) "Пробное собеседование" else "Собеседования",
+                detail =
+                    if (simulationCount == 0) "Для тренировки выбери вакансию"
+                    else "Мои тренировки: $simulationCount",
+                onClick = { onOpenTab(if (simulationCount == 0) Tab.Jobs else Tab.Applications) },
             )
         }
 
         state.reports
             .lastOrNull { it.kind == "discovery" }
-            ?.let { discovery -> DiscoveryHighlightBanner(discovery) { onOpenReport(discovery) } }
-
-        SectionTitle("Маршрут")
-        JourneyBentoStrip(
-            totalJobs = totalJobs,
-            resumeCount = resumeCount,
-            exampleResumesCount = catalog.resumes.size,
-            simulationCount = simulationCount,
-            onOpenTab = onOpenTab,
-        )
+            ?.let { report -> DiscoveryReport(report) { onOpenReport(report) } }
 
         val steps = state.reports.flatMap { it.steps }.distinct()
         if (steps.isNotEmpty()) {
@@ -162,9 +151,8 @@ fun HomeScreen(
     }
 }
 
-/** Integrated lightweight masthead on the canvas — replaces the generic AppBar. */
 @Composable
-private fun HomeMasthead(
+private fun HomeHeader(
     auth: Auth?,
     busy: Boolean,
     onRefresh: () -> Unit,
@@ -227,7 +215,7 @@ private fun HomeMasthead(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (auth == null) {
-                        Icon(Icons.Outlined.PersonOutline, "Войти", Modifier.size(17.dp))
+                        Icon(Icons.Outlined.PersonOutline, null, Modifier.size(17.dp))
                         Text("Войти", style = MaterialTheme.typography.labelMedium)
                     } else {
                         Text(
@@ -248,377 +236,101 @@ private fun HomeMasthead(
 }
 
 @Composable
-private fun GuestEditorialStage(
-    directionCount: Int,
-    totalJobs: Int,
-    exampleResumesCount: Int,
-    onEditProfile: () -> Unit,
-    onChooseDirection: () -> Unit,
-    onOpenJobs: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val extra = OfferTokens.colors
-
-    // Statement dark editorial hero with subtle Canvas geometric orbital rings
+private fun CareerStart(onEditProfile: () -> Unit) {
+    val colors = OfferTokens.colors
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
-        color = extra.heroContainer,
-        contentColor = extra.onHeroContainer,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.heroContainer,
+        contentColor = colors.onHeroContainer,
     ) {
-        Box(Modifier.fillMaxWidth()) {
-            OrbitalBackdrop(
-                ringColor = extra.heroAccent.copy(alpha = 0.14f),
-                modifier = Modifier.matchParentSize(),
-            )
-            Column(
-                Modifier.fillMaxWidth().padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Pill(
-                        "Без опыта и профессии",
-                        color = extra.onHeroContainer.copy(alpha = 0.12f),
-                        textColor = extra.heroAccent,
-                        icon = Icons.Outlined.AutoAwesome,
-                    )
-                    Text(
-                        "Старт с нуля",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = extra.heroMuted,
-                    )
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Не знаю, кем работать",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = extra.onHeroContainer,
-                    )
-                    Text(
-                        "Начни с того, что умеешь и любишь. Поможем выбрать направление и собрать резюме.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = extra.heroMuted,
-                    )
-                }
+        Box {
+            OrbitalBackdrop(colors.heroAccent.copy(alpha = 0.12f), Modifier.matchParentSize())
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("Не знаю, кем работать", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Расскажи, что тебе нравится делать. По ответам подберём несколько профессий.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.heroMuted,
+                )
                 PrimaryButton(
-                    text = "Разобраться в себе",
+                    text = "Рассказать о себе",
                     modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.AutoMirrored.Outlined.ArrowForward,
-                    containerColor = extra.heroAccent,
-                    contentColor = extra.onHeroAccent,
+                    containerColor = colors.heroAccent,
+                    contentColor = colors.onHeroAccent,
                     onClick = onEditProfile,
                 )
             }
         }
     }
-
-    // Asymmetric 2-column Bento row right below hero
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Surface(
-            onClick = onChooseDirection,
-            modifier = Modifier.weight(1.15f).fillMaxHeight(),
-            shape = RoundedCornerShape(26.dp),
-            color = extra.warmTile,
-            contentColor = colors.onSurface,
-        ) {
-            Column(
-                Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(38.dp).clip(CircleShape).background(extra.cardSurface),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Outlined.NearMe,
-                            null,
-                            Modifier.size(19.dp),
-                            tint = colors.tertiary,
-                        )
-                    }
-                    Icon(
-                        Icons.Outlined.ArrowOutward,
-                        null,
-                        Modifier.size(18.dp),
-                        tint = colors.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(14.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Уже выбрал направление", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "$directionCount сфер · от общепита до IT",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        Surface(
-            onClick = onOpenJobs,
-            modifier = Modifier.weight(0.85f).fillMaxHeight(),
-            shape = RoundedCornerShape(26.dp),
-            color = extra.mintTile,
-            contentColor = colors.onSurface,
-        ) {
-            Column(
-                Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Text(
-                        "$totalJobs",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = colors.primary,
-                    )
-                    Icon(
-                        Icons.Outlined.ArrowOutward,
-                        null,
-                        Modifier.size(18.dp),
-                        tint = colors.primary,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Вакансий", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "и $exampleResumesCount примера резюме",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActiveBentoStage(
+private fun ProfileSummary(
     profile: CareerProfile,
-    directionTitle: String,
-    resumeCount: Int,
-    simulationCount: Int,
     busy: Boolean,
     onDiscoverDirections: () -> Unit,
     onEditProfile: () -> Unit,
-    onChooseDirection: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val extra = OfferTokens.colors
-    val readinessSteps =
-        1 +
-            (if (profile.direction.isNotBlank()) 1 else 0) +
-            (if (resumeCount > 0) 1 else 0) +
-            (if (simulationCount > 0) 1 else 0)
-    val readiness = readinessSteps / 4f
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(30.dp),
-        color = extra.heroContainer,
-        contentColor = extra.onHeroContainer,
-    ) {
-        Box(Modifier.fillMaxWidth()) {
-            OrbitalBackdrop(
-                ringColor = extra.heroAccent.copy(alpha = 0.1f),
-                modifier = Modifier.matchParentSize(),
+    val colors = OfferTokens.colors
+    OfferCard(color = colors.heroContainer, contentColor = colors.onHeroContainer, border = null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                profile.name.ifBlank { "Мои навыки" },
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium,
             )
-            Column(
-                Modifier.fillMaxWidth().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            "Личный маршрут",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = extra.heroAccent,
-                        )
-                        Text(
-                            profile.name.ifBlank { "Твой профиль" },
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = extra.onHeroContainer,
-                        )
-                        if (profile.city.isNotBlank() || profile.schedule.isNotBlank()) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                if (profile.city.isNotBlank()) {
-                                    Pill(
-                                        profile.city,
-                                        color = extra.onHeroContainer.copy(alpha = 0.1f),
-                                        textColor = extra.onHeroContainer,
-                                        icon = Icons.Outlined.LocationOn,
-                                    )
-                                }
-                                if (profile.schedule.isNotBlank()) {
-                                    Pill(
-                                        profile.schedule,
-                                        color = extra.onHeroContainer.copy(alpha = 0.1f),
-                                        textColor = extra.onHeroContainer,
-                                        icon = Icons.Outlined.Schedule,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    MetricRing(
-                        progress = readiness,
-                        centerText = "${(readiness * 100).toInt()}%",
-                        caption = "путь",
-                        size = 76.dp,
-                        strokeWidth = 7.dp,
-                        trackColor = extra.onHeroContainer.copy(alpha = 0.14f),
-                        progressColor = extra.heroAccent,
-                        textColor = extra.onHeroContainer,
-                        captionColor = extra.heroMuted,
-                    )
-                }
-
-                val summaryText = profile.skills.ifBlank { profile.experience }
-                if (summaryText.isNotBlank()) {
-                    Text(
-                        summaryText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = extra.heroMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                PrimaryButton(
-                    text = "Подобрать направления с ИИ",
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !busy,
-                    icon = Icons.Outlined.AutoAwesome,
-                    containerColor = extra.heroAccent,
-                    contentColor = extra.onHeroAccent,
-                    onClick = onDiscoverDirections,
-                )
+            IconButton(onClick = onEditProfile) {
+                Icon(Icons.Outlined.Edit, contentDescription = "Изменить анкету")
             }
         }
+        val location =
+            listOf(profile.city, profile.schedule).filter(String::isNotBlank).joinToString(" · ")
+        if (location.isNotEmpty()) {
+            Text(location, style = MaterialTheme.typography.bodySmall, color = colors.heroMuted)
+        }
+        Text(
+            profile.skills.ifBlank { profile.experience },
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        PrimaryButton(
+            text = "Подобрать направления с ИИ",
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+            containerColor = colors.heroAccent,
+            contentColor = colors.onHeroAccent,
+            onClick = onDiscoverDirections,
+        )
     }
+}
 
-    // 2-column Bento quick actions
+@Composable
+private fun HomeLink(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            onClick = onChooseDirection,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            shape = RoundedCornerShape(24.dp),
-            color = extra.mintTile,
-            contentColor = colors.onSurface,
-        ) {
-            Column(
-                Modifier.fillMaxSize().padding(15.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(34.dp).clip(CircleShape).background(extra.cardSurface),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            directionIcon(profile.direction),
-                            null,
-                            Modifier.size(18.dp),
-                            tint = colors.primary,
-                        )
-                    }
-                    Icon(
-                        Icons.Outlined.ChevronRight,
-                        null,
-                        Modifier.size(18.dp),
-                        tint = colors.primary,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "Направление",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                    Text(
-                        directionTitle,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+        Icon(icon, null, Modifier.size(22.dp), tint = colors.primary)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
-
-        Surface(
-            onClick = onEditProfile,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            shape = RoundedCornerShape(24.dp),
-            color = extra.cardSurface,
-            contentColor = colors.onSurface,
-            border = BorderStroke(1.dp, extra.cardBorder),
-        ) {
-            Column(
-                Modifier.fillMaxSize().padding(15.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(34.dp).clip(CircleShape).background(extra.softTile),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Outlined.Edit, null, Modifier.size(17.dp), tint = colors.primary)
-                    }
-                    Icon(
-                        Icons.Outlined.ChevronRight,
-                        null,
-                        Modifier.size(18.dp),
-                        tint = colors.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "Анкета",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                    Text("Навыки и опыт", style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                }
-            }
-        }
+        Icon(
+            Icons.Outlined.ChevronRight,
+            null,
+            Modifier.size(20.dp),
+            tint = colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -649,7 +361,7 @@ private fun OrbitalBackdrop(ringColor: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DiscoveryHighlightBanner(report: Report, onClick: () -> Unit) {
+private fun DiscoveryReport(report: Report, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
     OfferCard(
@@ -668,15 +380,10 @@ private fun DiscoveryHighlightBanner(report: Report, onClick: () -> Unit) {
                 Modifier.size(40.dp).clip(CircleShape).background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    null,
-                    Modifier.size(19.dp),
-                    tint = colors.onPrimary,
-                )
+                Icon(Icons.Outlined.NearMe, null, Modifier.size(19.dp), tint = colors.onPrimary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Рекомендации профессий", style = MaterialTheme.typography.titleSmall)
+                Text("Какие профессии тебе подходят", style = MaterialTheme.typography.titleSmall)
                 if (report.summary.isNotBlank()) {
                     Text(
                         report.summary,
@@ -688,101 +395,6 @@ private fun DiscoveryHighlightBanner(report: Report, onClick: () -> Unit) {
                 }
             }
             Icon(Icons.Outlined.ChevronRight, null, Modifier.size(20.dp), tint = colors.primary)
-        }
-    }
-}
-
-private data class BentoStep(
-    val number: String,
-    val title: String,
-    val meta: String,
-    val icon: ImageVector,
-    val tab: Tab,
-)
-
-/** 3-up horizontal Bento strip replacing the old stacked 3-row list. */
-@Composable
-private fun JourneyBentoStrip(
-    totalJobs: Int,
-    resumeCount: Int,
-    exampleResumesCount: Int,
-    simulationCount: Int,
-    onOpenTab: (Tab) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val extra = OfferTokens.colors
-    val steps =
-        listOf(
-            BentoStep("01", "Вакансии", "$totalJobs шт", Icons.Outlined.WorkOutline, Tab.Jobs),
-            BentoStep(
-                "02",
-                "Моё резюме",
-                if (resumeCount > 0) "Своих: $resumeCount" else "$exampleResumesCount прим.",
-                Icons.Outlined.Description,
-                Tab.Resumes,
-            ),
-            BentoStep(
-                "03",
-                "HR-чат",
-                if (simulationCount > 0) "Игр: $simulationCount" else "Практика",
-                Icons.Outlined.Forum,
-                Tab.Applications,
-            ),
-        )
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        steps.forEach { step ->
-            Surface(
-                onClick = { onOpenTab(step.tab) },
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                shape = RoundedCornerShape(22.dp),
-                color = extra.cardSurface,
-                contentColor = colors.onSurface,
-                border = BorderStroke(1.dp, extra.cardBorder),
-            ) {
-                Column(
-                    Modifier.fillMaxSize().padding(14.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            Modifier.size(32.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(extra.softTile),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(step.icon, null, Modifier.size(17.dp), tint = colors.primary)
-                        }
-                        Text(
-                            step.number,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSurfaceVariant.copy(alpha = 0.7f),
-                        )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            step.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            step.meta,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.primary,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
         }
     }
 }

@@ -74,11 +74,20 @@ class OfferUiTest {
     }
 
     @Test
+    fun guestCanOpenVacanciesFromHome() {
+        launch()
+        tap("Вакансии")
+        scrollTo("jobs-list", "Сотрудник ресторана")
+        compose.onNodeWithText("Сотрудник ресторана").assertIsDisplayed()
+        assertEquals(0, api.aiCalls)
+    }
+
+    @Test
     fun profileDoesNotRequireProfessionOrEmployment() {
         launch(signedIn = true)
-        compose.onNodeWithText("Разобраться в себе").performClick()
+        compose.onNodeWithText("Рассказать о себе").performClick()
         compose
-            .onNodeWithText("Что умеешь — своими словами")
+            .onNodeWithText("Что ты умеешь?")
             .performTextInput("Помогал покупателям и объяснял, как пользоваться телефоном")
         tap("Сохранить")
         compose.waitUntil(10_000) { api.saved.revision == 1 }

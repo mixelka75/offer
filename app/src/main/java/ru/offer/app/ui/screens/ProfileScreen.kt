@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ru.offer.app.BuildConfig
 import ru.offer.app.data.Auth
 import ru.offer.app.data.CareerProfile
 import ru.offer.app.data.UsageInfo
@@ -59,10 +60,6 @@ import ru.offer.app.ui.components.SectionTitle
 import ru.offer.app.ui.theme.OfferTokens
 import ru.offer.app.ui.theme.ThemeMode
 
-/**
- * "Профиль" tab: centered identity hub, 2-column circular AI usage gauges, visual theme preview
- * cards, privacy transparency and account controls.
- */
 @Composable
 fun ProfileScreen(
     auth: Auth?,
@@ -96,7 +93,7 @@ fun ProfileScreen(
                 onEditProfile = onEditProfile,
                 onSignOut = onSignOut,
             )
-            UsageBentoSection(usage)
+            UsageLimits(usage)
             if (canImportLegacyData) {
                 OfferCard(
                     color = extra.warningContainer.copy(alpha = 0.7f),
@@ -158,7 +155,7 @@ fun ProfileScreen(
         }
 
         InfoNote(
-            "ИИ получает сведения для выбранного разбора через OpenRouter. Контактные поля резюме не отправляются. Результаты — рекомендации, а не решение настоящего работодателя.",
+            "Для разбора ИИ получает данные через OpenRouter. Поля с контактами из резюме не отправляем. ИИ даёт рекомендации. Решение о найме принимает работодатель.",
             icon = Icons.Outlined.Shield,
         )
 
@@ -191,7 +188,7 @@ fun ProfileScreen(
         }
 
         Text(
-            "ОФФЕР · 0.2 · Симулятор поиска работы",
+            "Оффер ${BuildConfig.VERSION_NAME}",
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelSmall,
@@ -332,9 +329,8 @@ private fun SignedInIdentityHero(
     }
 }
 
-/** 2-column circular Canvas gauges for daily AI requests and monthly spend. */
 @Composable
-private fun UsageBentoSection(usage: UsageInfo) {
+private fun UsageLimits(usage: UsageInfo) {
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
     val dailyFraction =
@@ -424,14 +420,13 @@ private fun UsageBentoSection(usage: UsageInfo) {
         }
 
         Text(
-            "Общий бюджет приложения: $${usage.globalLimit}/мес. Платежей и списаний с пользователя нет.",
+            "Общий бюджет приложения составляет $${usage.globalLimit} в месяц. Платить за запросы не нужно.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
     }
 }
 
-/** 3 visual mini-preview cards for choosing System / Light / Dark appearance. */
 @Composable
 private fun ThemePreviewRow(themeMode: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val colors = MaterialTheme.colorScheme

@@ -50,11 +50,7 @@ import ru.offer.app.data.LocalStore
 import ru.offer.app.ui.theme.OfferTokens
 import ru.offer.app.ui.theme.ThemeMode
 
-/**
- * Root of the UI: edge-to-edge canvas, bespoke screen headers, floating dark capsule dock and modal
- * sheets. This is the only place that talks to [OfferViewModel]; screens and sheets get data and
- * callbacks.
- */
+/** Binds [OfferViewModel] to the UI. Screens and sheets receive state and callbacks. */
 @Composable
 fun OfferApp(
     vm: OfferViewModel,
@@ -191,18 +187,14 @@ private fun RetryBanner(onRetry: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("ИИ временно не ответил", style = MaterialTheme.typography.bodySmall)
+            Text("Нет ответа от ИИ", style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = onRetry) {
-                Text(
-                    "Новая попытка последнего ИИ-запроса",
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                Text("Повторить запрос", style = MaterialTheme.typography.labelMedium)
             }
         }
     }
 }
 
-/** Floating dark capsule dock — replaces the generic edge-to-edge bottom navigation bar. */
 @Composable
 private fun FloatingCapsuleDock(
     current: Tab,

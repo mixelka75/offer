@@ -64,7 +64,6 @@ import ru.offer.app.ui.components.TonalActionButton
 import ru.offer.app.ui.shareResume
 import ru.offer.app.ui.theme.OfferTokens
 
-/** A vacancy with dark hero header, structured reading layout and bento AI actions. */
 @Composable
 fun JobDetailsScreen(
     job: Vacancy,
@@ -92,7 +91,6 @@ fun JobDetailsScreen(
             },
         )
         ScreenColumn(Modifier.weight(1f)) {
-            // Editorial Dark Hero Header with 3-column fact bar
             OfferCard(
                 color = extra.heroContainer,
                 contentColor = extra.onHeroContainer,
@@ -153,7 +151,6 @@ fun JobDetailsScreen(
                 )
             }
 
-            // 2-column Bento AI & Coaching tools right under the hero
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -223,7 +220,7 @@ fun JobDetailsScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("Разобрать отказ", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Найти причины с ИИ",
+                                "Возможные причины",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )
@@ -242,7 +239,6 @@ fun JobDetailsScreen(
                 )
             }
 
-            // Clean editorial prose directly on canvas — breaks up card fatigue
             if (job.description.isNotBlank()) {
                 Column(
                     Modifier.padding(horizontal = 4.dp),
@@ -346,10 +342,6 @@ private fun HeroFact(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
-/**
- * One version of a resume: inline export buttons in header, instant horizontal version switcher,
- * authentic paper CV sheet and split action dock.
- */
 @Composable
 fun ResumeDetailsScreen(
     resume: Resume,
@@ -472,7 +464,7 @@ fun ResumeDetailsScreen(
 
             if (resume.isExample) {
                 InfoNote(
-                    "Вымышленный кандидат. Пример показывает структуру; его опыт нельзя выдавать за свой.",
+                    "Это пример резюме вымышленного кандидата. В своём резюме опиши собственный опыт.",
                     color = extra.infoContainer,
                     contentColor = extra.onInfoContainer,
                 )
@@ -480,9 +472,9 @@ fun ResumeDetailsScreen(
                 InfoNote(
                     text =
                         if (resume.confirmed)
-                            "Факты подтверждены — эту версию можно отправлять на разбор ИИ и в тренировку с HR."
+                            "Факты подтверждены. Эту версию можно использовать для разбора с ИИ и тренировки с HR."
                         else
-                            "Черновик: открой редактирование и подтверди факты, чтобы подключить ИИ.",
+                            "Чтобы начать разбор или тренировку, открой редактор и подтверди факты.",
                     icon =
                         if (resume.confirmed) Icons.Outlined.CheckCircle
                         else Icons.Outlined.Schedule,

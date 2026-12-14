@@ -36,9 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ru.offer.app.data.Catalog
+import ru.offer.app.data.ChatMessage
 import ru.offer.app.data.Finding
 import ru.offer.app.data.Recommendation
 import ru.offer.app.data.Report
+import ru.offer.app.data.WireJson
 import ru.offer.app.ui.components.DetailTopBar
 import ru.offer.app.ui.components.InfoNote
 import ru.offer.app.ui.components.OfferCard
@@ -52,7 +54,6 @@ import ru.offer.app.ui.components.directionIcon
 import ru.offer.app.ui.components.reportIcon
 import ru.offer.app.ui.theme.OfferTokens
 
-/** A saved AI report presented as an executive career insights dashboard. */
 @Composable
 fun ReportScreen(
     report: Report,
@@ -93,7 +94,6 @@ fun ReportScreen(
     }
 }
 
-/** Body of a report: verdict hero with metrics strip, recommendations, findings and checklist. */
 @Composable
 fun ReportContent(
     report: Report,
@@ -107,7 +107,6 @@ fun ReportContent(
     val hasOutcome = report.outcome.isNotBlank()
     val invited = report.outcome == "invitation"
 
-    // Statement Verdict Hero
     OfferCard(
         color =
             when {
@@ -381,7 +380,6 @@ private fun findingColors(kind: String): Pair<Color, Color> {
     }
 }
 
-/** Semantic accent-stripe finding card with editorial evidence citation block. */
 @Composable
 private fun FindingCard(finding: Finding, sourceTexts: Map<String, String>) {
     val colors = MaterialTheme.colorScheme
@@ -409,10 +407,7 @@ private fun FindingCard(finding: Finding, sourceTexts: Map<String, String>) {
                 if (finding.sources.isNotEmpty()) {
                     val sources =
                         finding.sources.joinToString("\n") { ref ->
-                            val quote =
-                                sourceTexts[ref]
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?.let { ": " + it.take(300) }
+                            val quote = sourceQuote(ref, sourceTexts[ref])?.let { ": $it" }
                             sourceLabel(ref) + quote.orEmpty()
                         }
                     Surface(
@@ -456,6 +451,18 @@ private fun findingLabel(kind: String) =
         "remaining" -> "Ещё стоит улучшить"
         else -> "Наблюдение"
     }
+
+/** Chat evidence may be a serialized message. Other sources contain plain text. */
+internal fun sourceQuote(ref: String, raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
+    val quote =
+        if (ref.startsWith("messages.") && raw.trimStart().startsWith("{")) {
+            runCatching { WireJson.decodeFromString<ChatMessage>(raw).text }
+                .getOrNull()
+                ?.takeIf { it.isNotBlank() } ?: raw
+        } else raw
+    return quote.take(300)
+}
 
 /** Human-readable name of a finding source such as `job.requirements.2` or `resume.skills`. */
 private fun sourceLabel(source: String): String {

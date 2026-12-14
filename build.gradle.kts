@@ -6,7 +6,6 @@ plugins {
     id("com.diffplug.spotless") version "7.0.2"
 }
 
-// ./scripts/gradle-local.sh spotlessApply — format; spotlessCheck — verify.
 spotless {
     kotlin {
         target("app/src/**/*.kt")

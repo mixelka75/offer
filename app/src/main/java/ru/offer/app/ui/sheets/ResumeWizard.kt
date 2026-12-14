@@ -52,10 +52,7 @@ private val stepTitles =
 
 private val stepShortNames = listOf("Основы", "Навыки", "Опыт", "Итог")
 
-/**
- * Step-by-step resume editor with a connected circular stepper and editorial CV preview on step 4.
- * Progress is kept as a draft on the device; saving creates a new version on the server.
- */
+/** Edits stay on the device until the user saves a new version on the server. */
 @Composable
 fun ResumeWizard(
     initial: Resume,
@@ -156,11 +153,9 @@ fun ResumeWizard(
                 WizardField("О себе и интересных задачах", resume.summary) {
                     update(resume.copy(summary = it))
                 }
-                WizardField("Навыки — своими словами", resume.skills) {
-                    update(resume.copy(skills = it))
-                }
+                WizardField("Навыки", resume.skills) { update(resume.copy(skills = it)) }
                 InfoNote(
-                    "Навыки бывают не только профессиональными: объяснять, договариваться, организовывать, чинить."
+                    "Напиши, что умеешь делать. Например, объяснять сложные темы или чинить технику."
                 )
             }
             2 -> {
@@ -171,7 +166,7 @@ fun ResumeWizard(
                     update(resume.copy(education = it))
                 }
                 InfoNote(
-                    "Если опыта работы нет, можно описать учебную задачу или волонтёрство. Не добавляй выдуманные достижения."
+                    "Если опыта работы нет, расскажи о своей роли в учебном проекте или о волонтёрстве."
                 )
             }
             else -> {

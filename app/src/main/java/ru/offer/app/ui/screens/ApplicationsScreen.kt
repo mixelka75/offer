@@ -40,7 +40,6 @@ import ru.offer.app.data.Simulation
 import ru.offer.app.data.Vacancy
 import ru.offer.app.ui.components.CompanyMark
 import ru.offer.app.ui.components.EmptyState
-import ru.offer.app.ui.components.MetricRing
 import ru.offer.app.ui.components.OfferCard
 import ru.offer.app.ui.components.Pill
 import ru.offer.app.ui.components.ScreenColumn
@@ -51,7 +50,6 @@ import ru.offer.app.ui.theme.OfferTokens
 private val pipelineSteps =
     listOf("Сохранено", "Отклик", "Тестовое", "Собеседование", "Предложение")
 
-/** "Отклики" tab: chat-style interview previews and visual funnel tracker for real applications. */
 @Composable
 fun ApplicationsScreen(
     simulations: List<Simulation>,
@@ -105,7 +103,7 @@ fun ApplicationsScreen(
             if (applications.isEmpty()) {
                 EmptyState(
                     "Журнал реальных откликов",
-                    "Добавь настоящую вакансию в «Работы» и отмечай этапы. Автоматической отправки работодателю нет.",
+                    "Добавь вакансию в раздел «Работы» и отмечай этапы отбора. Приложение не отправляет отклик работодателю.",
                     "Перейти к работам",
                     icon = Icons.Outlined.WorkOutline,
                     onAction = onFindJob,
@@ -200,12 +198,10 @@ private fun SegmentTab(
     }
 }
 
-/** Chat-preview interview card with circular progress ring and last message excerpt. */
 @Composable
 private fun SimulationChatCard(simulation: Simulation, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
-    val answers = simulation.messages.count { it.role == "user" }
     val lastMessage = simulation.messages.lastOrNull()
 
     OfferCard(
@@ -232,14 +228,7 @@ private fun SimulationChatCard(simulation: Simulation, onOpen: () -> Unit) {
                     color = colors.onSurfaceVariant,
                 )
             }
-            MetricRing(
-                progress = if (simulation.finished) 1f else (answers / 7f).coerceIn(0.1f, 0.95f),
-                centerText = if (simulation.finished) "✓" else "$answers/7",
-                size = 48.dp,
-                strokeWidth = 4.5.dp,
-                progressColor = if (simulation.finished) colors.primary else extra.onInfoContainer,
-                textColor = colors.onSurface,
-            )
+            Pill(simulation.interviewStatus())
         }
 
         if (lastMessage != null) {
@@ -319,7 +308,6 @@ private fun stageColors(stage: String): Pair<Color, Color> {
     }
 }
 
-/** Real application card featuring a 5-step visual pipeline funnel bar. */
 @Composable
 private fun ApplicationFunnelCard(
     application: RealApplication,
@@ -358,7 +346,6 @@ private fun ApplicationFunnelCard(
             Pill(application.stage, color = stageBg, textColor = stageFg)
         }
 
-        // Visual 5-step funnel stepper
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(5.dp),

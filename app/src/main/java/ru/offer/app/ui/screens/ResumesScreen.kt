@@ -58,9 +58,6 @@ import ru.offer.app.ui.components.SectionTitle
 import ru.offer.app.ui.components.directionIcon
 import ru.offer.app.ui.theme.OfferTokens
 
-/**
- * "Резюме" tab: studio bento creation hub, document cards, local drafts and skill-tagged examples.
- */
 @Composable
 fun ResumesScreen(
     catalog: Catalog,
@@ -120,7 +117,6 @@ fun ResumesScreen(
             }
         }
 
-        // Asymmetric 2-column Studio Bento for creating / importing resumes
         item("studio-actions", "actions") {
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Max),
@@ -230,7 +226,7 @@ fun ResumesScreen(
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 SectionTitle("Как пишут другие", badge = "${examples.size}")
                 Text(
-                    "Вымышленные примеры для разных профессий и опыта.",
+                    "Примеры резюме для разных профессий. Все кандидаты вымышлены.",
                     color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )

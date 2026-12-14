@@ -39,6 +39,7 @@ import ru.offer.app.data.SessionStore
 import ru.offer.app.data.UsageInfo
 import ru.offer.app.data.Vacancy
 import ru.offer.app.data.WireJson
+import ru.offer.app.data.withUpdatedExamples
 import ru.offer.app.legacy.LegacyDataReader
 import ru.offer.app.legacy.LegacyState
 import ru.offer.app.legacy.toCareerState
@@ -62,7 +63,8 @@ constructor(
     private val _state = MutableStateFlow(CareerState())
     val state: StateFlow<CareerState> = _state.asStateFlow()
 
-    private val _catalog = MutableStateFlow(local.bundledCatalog())
+    private val bundledCatalog = local.bundledCatalog()
+    private val _catalog = MutableStateFlow(bundledCatalog)
     val catalog: StateFlow<Catalog> = _catalog.asStateFlow()
 
     private val _auth = MutableStateFlow(session.read())
@@ -108,7 +110,7 @@ constructor(
 
     fun refresh(silentIfGuest: Boolean = false) =
         runAction(silentFailure = silentIfGuest && _auth.value == null) {
-            _catalog.value = api.catalog()
+            _catalog.value = api.catalog().withUpdatedExamples(bundledCatalog)
             val auth = _auth.value ?: return@runAction
             applyState(api.state(auth.token))
             _usage.value = api.usage(auth.token)
@@ -370,12 +372,12 @@ constructor(
                 is ApiException -> error.message
                 is ConnectException ->
                     if (canEditServer) {
-                        "Сервер недоступен. Проверьте адрес в профиле; черновики сохранены."
+                        "Сервер недоступен. Проверь адрес в профиле. Черновики сохранены."
                     } else {
-                        "Сервер временно недоступен. Попробуйте чуть позже; черновики сохранены."
+                        "Сервер недоступен. Попробуй позже. Черновики сохранены."
                     }
                 is SocketTimeoutException ->
-                    "Запрос ещё может выполняться. Обновите данные; повторное нажатие не создаст вторую генерацию."
+                    "Сервер не ответил вовремя. Обнови данные, чтобы проверить результат."
                 else -> error.message ?: "Не удалось выполнить действие"
             }
     }
@@ -392,7 +394,7 @@ constructor(
         _state.value = CareerState()
     }
 
-    private fun requireAuth(): Auth = _auth.value ?: throw ApiException(401, "Войдите в аккаунт")
+    private fun requireAuth(): Auth = _auth.value ?: throw ApiException(401, "Войди в аккаунт")
 
     private fun applyState(state: CareerState) {
         _auth.value?.let { local.cacheState(it.userId, state) }

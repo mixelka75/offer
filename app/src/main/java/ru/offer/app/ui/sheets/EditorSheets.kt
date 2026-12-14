@@ -54,21 +54,20 @@ fun ProfileSheet(
         "Что тебе подходит",
         listOf(
             Field("name", "Как тебя зовут?", profile.name, multiline = false),
-            Field("skills", "Что умеешь — своими словами", profile.skills),
+            Field("skills", "Что ты умеешь?", profile.skills),
             Field("experience", "Работа, учёба, проекты, помощь другим", profile.experience),
             Field("interests", "Какие задачи нравятся?", profile.interests),
             Field("city", "Город", profile.city, multiline = false),
             Field("schedule", "График и формат работы", profile.schedule, multiline = false),
             Field("salary", "Ожидания по зарплате", profile.salary, multiline = false),
-            Field("learning", "Чему и сколько готов учиться?", profile.learning),
+            Field("learning", "Чему хочешь научиться и за какой срок?", profile.learning),
         ),
         busy,
         message,
         drafts,
         draftKey,
         onClose,
-        note =
-            "Профессия и опыт работы необязательны. Достаточно рассказать, что тебе уже доводилось делать.",
+        note = "Можно пропустить любые поля. Начни с того, что уже умеешь.",
     ) { values ->
         val changed =
             profile.copy(
@@ -85,7 +84,6 @@ fun ProfileSheet(
     }
 }
 
-/** 2-column Bento grid of catalog directions, or "not sure yet" leading to the profile form. */
 @Composable
 fun DirectionSheet(
     directions: List<Direction>,
@@ -103,7 +101,7 @@ fun DirectionSheet(
         onClose = onClose,
         actions = {
             SecondaryButton(
-                "Пока не знаю — расскажу о себе",
+                "Сначала расскажу о себе",
                 Modifier.fillMaxWidth(),
                 enabled = !busy,
                 icon = Icons.Outlined.AutoAwesome,
