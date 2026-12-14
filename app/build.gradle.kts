@@ -1,9 +1,27 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+val signingPropsFile =
+    providers
+        .gradleProperty("offerSigningProperties")
+        .map { File(it) }
+        .orElse(File(System.getProperty("user.home"), ".config/offer-android/keystore.properties"))
+        .get()
+val signingProps =
+    Properties().apply { if (signingPropsFile.exists()) signingPropsFile.inputStream().use(::load) }
+val hasReleaseSigning =
+    signingPropsFile.exists() &&
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
+            !signingProps.getProperty(it).isNullOrBlank()
+        }
+
 android {
     namespace = "ru.offer.app"
     compileSdk = 35
@@ -15,33 +33,66 @@ android {
         versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    androidResources { localeFilters += listOf("ru") }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                val rawStore = signingProps.getProperty("storeFile")
+                val resolvedStore =
+                    File(rawStore).let {
+                        if (it.isAbsolute) it else File(signingPropsFile.parentFile, rawStore)
+                    }
+                storeFile = resolvedStore
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     buildTypes {
-        getByName("debug") { buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080\"") }
+        getByName("debug") {
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080\"")
+        }
         getByName("release") {
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("offerApiBaseUrl").getOrElse("https://api.offer.example")}\"")
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"${providers.gradleProperty("offerApiBaseUrl").getOrElse("https://offer.mxl.wtf")}\"",
+            )
         }
-        // Optimized build for a physical phone; same signing key/application ID preserves installed data.
-        // Talks to the hosted test API by default; -PofferPhoneApiBaseUrl=http://127.0.0.1:8080 for USB + adb reverse.
+        // Optimized build for a physical phone; same signing key/application ID preserves installed
+        // data.
+        // Talks to the hosted test API by default; -PofferPhoneApiBaseUrl=http://127.0.0.1:8080 for
+        // USB + adb reverse.
         create("phone") {
             initWith(getByName("release"))
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("offerPhoneApiBaseUrl").getOrElse("https://offer.mxl.wtf")}\"")
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "\"${providers.gradleProperty("offerPhoneApiBaseUrl").getOrElse("https://offer.mxl.wtf")}\"",
+            )
         }
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
+
 tasks.withType<Test>().configureEach {
     maxHeapSize = "1536m"
     maxParallelForks = 1
@@ -49,8 +100,8 @@ tasks.withType<Test>().configureEach {
     systemProperty("sun.net.client.defaultConnectTimeout", "15000")
     systemProperty("sun.net.client.defaultReadTimeout", "60000")
 }
+
 dependencies {
-    implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2025.03.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.material3:material3")

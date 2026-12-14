@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.Offer" parent="Base.Theme.Offer">
-        <item name="android:navigationBarColor">#F5F4F0</item>
+        <item name="android:navigationBarColor">#F3F2EE</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowSplashScreenBackground">#F5F4F0</item>
+        <item name="android:windowSplashScreenBackground">#F3F2EE</item>
     </style>
 </resources>
