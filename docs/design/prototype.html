@@ -1,329 +1,557 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Оффер · Прототип</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#112a21;background:#e8ebe4;font:17px/1.48 -apple-system,Arial,sans-serif}
-article{min-height:100vh;min-height:100svh;display:none;align-items:center;justify-content:center;gap:clamp(35px,8vw,130px);padding:24px}
-article:target,body:not(:has(article:target)) #home{display:flex}
-aside{width:min(405px,43vw)}aside p{max-width:38ch;min-height:4.5em}h1{text-wrap:balance;overflow-wrap:anywhere}h1{font-size:clamp(30px,3.8vw,54px);line-height:1.04;letter-spacing:-.04em;margin:40px 0 15px}
-.brand{font-size:30px;font-weight:800;letter-spacing:-.06em}small{color:#486054;font-size:15px}
-nav{display:grid;gap:10px;margin:32px 0 25px}a{color:inherit;text-underline-offset:4px}nav a{width:max-content;padding:9px 0;text-decoration:none;border-bottom:1px solid #81978b}
-nav a[aria-current]{font-weight:bold;border-color:#14533e}figure{position:relative;margin:0;width:min(393px,calc((100svh - 48px) * .45017),43vw);aspect-ratio:393/873;box-shadow:0 12px 32px #112a2120;border-radius:7%/3.15%}
-img{display:block;width:100%;height:auto}figure a{display:block;position:absolute;border-radius:12px}
-figure a:focus-visible,figure a:hover,body:has(input:checked) article:target figure a,body:has(input:checked):not(:has(article:target)) #home figure a{background:#74ad6a30;outline:2px solid #289355;outline-offset:-2px}
-label{cursor:pointer;display:block;margin:10px 0 32px;font-size:15px}input{accent-color:#14533e;position:absolute;left:-6000px}
-label:before{content:'○';margin-right:8px}input:checked~article label:before{content:'●'}input:focus-visible~article label{outline:2px solid green}
-@media(max-width:720px){article{flex-direction:column;padding:10px 14px;gap:12px}aside{width:100%;text-align:center}.brand,aside p,aside small{display:none}h1{font-size:20px;margin:3px 0}nav{display:flex;justify-content:center;gap:16px;margin:4px auto;font-size:12px}nav a{padding:3px 0}label{font-size:13px;margin:8px 0}figure{width:min(91vw,calc((100svh - 145px)*.45),393px)}}
-</style><body><input id="show" type="checkbox" aria-label="Подсветить кнопки">
-<article id="home"><aside><div class="brand">оффер</div><h1>Мой путь</h1><p>Алексей готовится к первой стажировке. Продолжите начатую беседу или перейдите в «Работы», чтобы выбрать вакансию.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Мой путь" width="393" height="873" src="screens/01-home.png">
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:84.987%;top:5.727%;width:9.924%;height:4.467%"></a>
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:9.160%;top:36.884%;width:81.679%;height:5.842%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:52.921%;width:90.840%;height:6.300%"></a>
-<a href="#compare" title="Сравнение с резюме" aria-label="Сравнение с резюме" style="left:4.580%;top:59.221%;width:90.840%;height:6.300%"></a>
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:4.580%;top:65.521%;width:90.840%;height:6.300%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:60.051%;top:74.341%;width:34.860%;height:4.353%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:4.580%;top:79.611%;width:90.840%;height:7.789%"></a>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2b21">
+<title>Оффер · Прототип</title><style>.mobileNote{display:none}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f5f6ef;--fg:#f6faf1;--sage:#b6c8c0;--acid:#d4f56b;--green:#123529;--line:#ffffff2e;--ink:#112a21;--unit:clamp(16px,3.8vh,44px)}
+.mobileLight{display:none!important}body{margin:0;background:#0b241c;color:var(--fg);font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body,main{min-height:100vh;min-height:100dvh}
+button,a{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;background:none;padding:0}
+a{text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 75% 47%,#205440 0,#123629 34%,#0d291f 62%,#091e18 100%)}
+.shell{width:min(90vw,1120px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6.8vw,130px);padding:24px 0}
+.side{display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:min(75vh,720px);height:min(75dvh,720px);min-height:min(480px,calc(100dvh - 60px))}
+header,footer,.brand,.tool,.step,.toggle,.actions,.primary,.previous,.mapheader,.jump{display:flex;align-items:center}
+header,footer,.mapheader{justify-content:space-between}
+.brand{font-size:29px;font-weight:720;letter-spacing:-.05em;gap:10px;line-height:1}
+.brand svg{height:35px;width:35px;padding:5px;border-radius:10px;background:var(--acid);stroke:#0b281c;stroke-width:1.8}
+.tool{gap:9px;min-height:43px;padding:0 14px;border:1px solid var(--line);border-radius:24px;font-size:15px;font-weight:560}
+.tool svg{width:18px;height:18px}
+.tool:hover,.previous:hover{background:#ffffff12;border-color:#ffffff60}
+.intro{padding:24px 0;max-width:528px;min-width:0}
+.step{font-weight:550;letter-spacing:.015em;font-size:15px;line-height:1.35;color:var(--acid);gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,4.15vw,61px);line-height:1.15;font-weight:675;letter-spacing:-.038em;text-wrap:balance;margin:17px 0 22px;overflow-wrap:normal;hyphens:manual}
+p{font-size:clamp(17px,1.47vw,21px);line-height:1.48;max-width:40ch;color:#d0dfd6;text-wrap:pretty}
+.actions{gap:12px;margin:32px 0 0}
+.primary,.previous{height:54px;border-radius:15px;font-size:17px;font-weight:610;justify-content:center;gap:17px}
+.primary{padding:0 22px;color:#0c291d;background:var(--acid)}
+.primary:hover{background:#e2ff8f}.primary:hover svg{transform:translateX(2px)}
+.previous{width:54px;border:1px solid var(--line);flex:none}
+[hidden]{display:none!important}
+footer{padding-top:18px;border-top:1px solid var(--line);gap:12px;color:var(--sage);font-size:15px}
+.toggle,.jump{min-height:40px;gap:10px;font-weight:500;line-height:1.18}
+.toggle:hover,.jump:hover{color:white}
+.toggle:before{content:"";width:34px;height:20px;flex:none;border-radius:13px;background:radial-gradient(circle at 10px 50%,#f0f3ef 6px,transparent 7px),#ffffff36}
+.toggle[aria-pressed=true]:before{background:radial-gradient(circle at 24px 50%,var(--ink) 6px,transparent 7px),var(--acid)}
+.toggle[aria-pressed=true]{color:var(--acid)}
+.jump svg{width:17px}
+.viewport{justify-self:center;position:relative;width:min(420px,calc((100vh - 68px)*393 / 873),100%);width:min(420px,calc((100dvh - 68px)*393 / 873),100%);aspect-ratio:393 / 873;isolation:isolate}
+.viewport:before{position:absolute;content:"";inset:-8px;z-index:-1;background:#080e0c;border-radius:8% / 3.65%;box-shadow:0 0 0 1px #537360,0 0 0 3px #09110f,0 26px 56px #01090657}
+article,figure,img,figure a{display:block;position:absolute;inset:0;margin:0;width:100%;height:100%}
+figure{background:#f3f2ee;overflow:hidden;border-radius:6.11% / 2.75%}
+img{object-fit:fill;user-select:none;-webkit-user-drag:none}
+figure a{inset:auto;cursor:pointer;border-radius:10px;outline-offset:-2px;transition:background .12s}
+figure a:focus-visible,body.lit figure a,article.flash figure a{background:#97ea7640;box-shadow:inset 0 0 0 2px #218250,inset 0 0 0 3px #ffffffc7;outline:none}
+@media (hover:hover){figure a:hover{background:#9cd08933;box-shadow:inset 0 0 0 1.5px #258252aa}}
+dialog{color:var(--ink);background:#f6f6f2;border:none;width:min(960px,94vw);max-width:100vw;padding:0;border-radius:23px;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#02140ec7;backdrop-filter:blur(7px)}
+dialog :focus-visible{outline-color:var(--green)}
+.mapheader{position:sticky;top:0;padding:23px 34px 18px;background:#f6f6f2;border-bottom:1px solid #d5ded8;z-index:4}
+h2{font-size:27px;line-height:1.13;letter-spacing:-.03em}.close{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e4e9e2}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px;padding:26px 32px 34px}
+.grid h3{margin:0 0 9px;padding-left:9px;font-size:17px;line-height:1.25;letter-spacing:-.025em}
+.grid h4{grid-column:1/-1;margin:0;border-top:1px solid #c5d5cb;padding:22px 0 0 9px;font-size:19px;color:#166244}
+.grid a{display:block;font-size:15px;line-height:1.25;padding:9px 10px;border-radius:9px;color:#34574b}
+.grid a:hover,.close:hover{background:#d8e6d9}.grid a[aria-current]{background:#154f39;color:white}
+@media(max-height:700px) and (min-width:701px){.side{height:calc(100dvh - 64px);min-height:0}.intro{padding:12px 0}h1{font-size:clamp(31px,6.6vh,42px);margin:10px 0 13px}p{font-size:16px}.actions{margin-top:20px}.primary,.previous{height:45px;font-size:16px;border-radius:13px}.previous{width:45px}footer{padding-top:8px}}
+@media(max-width:955px) and (min-width:701px){.shell{width:92vw;gap:4vw}.side{height:min(82dvh,620px)}h1{font-size:clamp(27px,4.1vw,39px)}footer,.tool{font-size:14px}.primary{gap:10px;font-size:15px;padding:0 15px}}
+@media(max-width:700px) and (orientation:portrait),(max-width:540px) and (min-height:541px){
+main{display:flex;flex-direction:column;justify-content:center;padding:0 12px}.shell{width:100%;padding:0;gap:0;display:contents}.side{display:contents}.intro{display:contents}
+header{width:100%;gap:6px;max-width:434px;order:1;height:52px;flex:none}
+.brand{font-size:21px;gap:6px}.brand svg{height:25px;width:25px;padding:3px;border-radius:7px}.tool{padding:0 9px;border:none;gap:6px;font-size:14px}
+.step,h1,.intro p,footer .jump{display:none}
+.mobileNote{display:block;order:1;height:24px;line-height:18px;text-align:center;color:var(--acid);font-size:13px;font-weight:500;flex:none}
+.viewport{order:2;width:min(calc(100vw - 34px),422px,calc((100dvh - 161px)*393 / 873));margin:8px 0}
+.viewport:before{inset:-5px;box-shadow:0 0 0 1px #577867,0 0 0 2px #09110f,0 12px 27px #01090633}
+footer{display:none}.mobileLight{display:flex!important}
+.toggle{font-size:12px;gap:6px;min-height:48px}.toggle:before{width:28px;height:17px;background:radial-gradient(circle at 9px 50%,#f0f3ef 5px,transparent 6px),#ffffff36}
+.toggle[aria-pressed=true]:before{background:radial-gradient(circle at 19px 50%,#12291f 5px,transparent 6px),var(--acid)}
+.actions{width:100%;justify-content:center;order:4;max-width:380px;margin:0;height:68px;gap:8px}.primary,.previous{height:44px;font-size:15px;border-radius:14px}.primary{padding:0 15px;gap:8px;max-width:calc(100% - 55px)}.previous{width:46px}.tool span{font-size:0}.tool span:after{font-size:14px;content:'Экраны'}.mapheader{padding:14px 20px}.grid{grid-template-columns:1fr;gap:20px;padding:20px 14px}.grid a{font-size:16px;padding:11px 9px}
+}
+@media(max-width:865px) and (orientation:landscape){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(orientation:landscape) and (max-height:540px),(orientation:landscape) and (min-width:541px) and (max-width:700px){
+.shell{width:min(90vw,950px);grid-template-columns:1.65fr 1fr;padding:0;gap:3vw}.side{height:calc(100dvh - 28px);min-height:0}.viewport{width:min(100%,calc((100dvh - 36px)*393 / 873))}.viewport:before{inset:-4px}.brand{font-size:21px}.brand svg{width:25px;height:25px;padding:3px;border-radius:7px}h1{font-size:clamp(21px,5.9vh,32px);line-height:1.15;margin:6px 0 8px}p{font-size:clamp(13px,3.8vh,16px);line-height:1.3;max-width:53ch}.step{font-size:12px}.intro{padding:8px 0}.actions{margin-top:14px}.primary,.previous{height:38px;border-radius:10px;font-size:14px}.previous{width:39px}.tool{min-height:32px;font-size:13px}.jump,.toggle{min-height:32px;gap:6px;font-size:13px}footer{padding-top:6px}
+}
+@media(orientation:landscape) and (max-height:375px){.step{display:none}.intro p{font-size:13px}h1{font-size:22px}.actions{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:540px) and (orientation:landscape){.brand{font-size:0}.tool{padding:0 6px;font-size:12px}.toggle,.jump{font-size:12px}.jump svg{display:none}.previous{width:34px}.primary{padding:0 9px;font-size:13px;gap:4px}.primary svg{display:none}.shell{gap:6px;grid-template-columns:1.75fr 1fr}.actions{gap:6px}}
+@media(min-width:701px) and (max-width:955px) and (min-height:541px) and (max-height:700px){.side{height:calc(100dvh - 60px)}}
+@media(min-width:701px) and (min-height:701px){.side{max-height:calc(100dvh - 60px)}}
+@media(max-width:700px) and (orientation:portrait){body{overscroll-behavior:none}.toggle{font-size:12px;margin-left:auto;margin-right:12px}.jump{display:none}.mapheader p{display:none}}
+@media(max-width:360px) and (orientation:portrait){.brand{font-size:18px;gap:4px}.mobileLight{margin-right:0}.tool{padding:0 4px;gap:5px}}
+@media(max-width:700px) and (orientation:landscape){.grid{grid-template-columns:1fr 1fr}.mapheader{padding:10px 24px}.grid a{padding:7px}.grid h3{margin:0 0 5px}}
+
+@media (max-width:670px) and (orientation:landscape){.primary{gap:7px;padding:0 12px}.primary svg{width:17px}}
+</style>
+</head><body>
+<main><div class="shell">
+<div class="side">
+<header><a href="#home" class="brand" aria-label="Оффер, на главную"><svg viewBox="0 0 24 24"><path d="M5 19 18.5 5.5 M6 5.5H18.5V18"/></svg>оффер</a>
+<button class="mobileLight toggle" aria-pressed="false" aria-label="Подсветить кнопки">Подсветка</button>
+<button class="tool" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Все экраны</span></button></header>
+<div class="mobileNote" aria-live="polite"></div>
+<div class="intro">
+<div aria-live="polite" aria-atomic="true" class="copy">
+<div class="step">Оффер</div><h1>Первая стажировка</h1>
+<p id="story">Алексей ищет стажировку в Android-команде. Нажмите на элементы телефона или выберите следующий шаг.</p></div>
+<div class="actions">
+<button class="previous" hidden aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+<button class="primary"><span>Найти вакансию</span><svg viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
+</div></div>
+<footer><button class="toggle" aria-pressed="false">Подсветить кнопки</button><button class="jump"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.1 7"/></svg>Сначала</button></footer></div>
+<div class="viewport" aria-label="Интерактивный телефон"><article id="home" data-name="Первая стажировка" data-step="Тренировка   /   1 из 11" data-text="Алексею Хромову 22 года. Это вымышленный студент выпускного курса. Начните с поиска стажировки или продолжите беседу на экране телефона." data-action="Найти вакансию" data-to="jobs"><figure><img alt="Мой путь" width="786" height="1746" draggable="false" src="screens/01-home.png">
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:84.9873%;top:5.7274%;width:9.9237%;height:4.4674%"></a>
+<a href="#chat" aria-label="Собеседование" style="left:9.1603%;top:36.8843%;width:81.6794%;height:5.8419%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:52.9210%;width:90.8397%;height:6.3001%"></a>
+<a href="#compare" aria-label="Сравнение с резюме" style="left:4.5802%;top:59.2211%;width:90.8397%;height:6.3001%"></a>
+<a href="#chat" aria-label="Собеседование" style="left:4.5802%;top:65.5212%;width:90.8397%;height:6.3001%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:60.0509%;top:74.3414%;width:34.8601%;height:4.3528%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:4.5802%;top:79.6105%;width:90.8397%;height:7.7892%"></a>
 </figure></article>
-<article id="jobs"><aside><div class="brand">оффер</div><h1>Каталог</h1><p>Попробуйте найти вакансии по навыку Git. Для этого нажмите на строку поиска.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Каталог" width="393" height="873" src="screens/02-jobs.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:51.908%;top:6.071%;width:42.748%;height:4.353%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:12.715%;width:66.667%;height:6.186%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:82.697%;top:13.402%;width:10.433%;height:4.696%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:33.842%;top:21.306%;width:25.191%;height:4.124%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:61.069%;top:21.306%;width:29.517%;height:4.124%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:27.491%;width:90.840%;height:18.786%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:4.580%;top:47.766%;width:90.840%;height:18.786%"></a>
-<a href="#dev" title="Разработчик приложений" aria-label="Разработчик приложений" style="left:4.580%;top:68.041%;width:90.840%;height:18.786%"></a>
+<article hidden id="jobs" data-name="Каталог вакансий" data-step="Тренировка   /   2 из 11" data-text="Для стажировки Алексей хочет найти вакансию со знакомым инструментом. Нажмите на строку поиска, чтобы подставить Git." data-action="Искать по Git" data-to="git"><figure><img alt="Каталог" width="786" height="1746" draggable="false" src="screens/02-jobs.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:51.9084%;top:6.0710%;width:42.7481%;height:4.3528%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:12.7148%;width:66.6667%;height:6.1856%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:82.6972%;top:13.4021%;width:10.4326%;height:4.6964%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:33.8422%;top:21.3058%;width:25.1908%;height:4.1237%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:61.0687%;top:21.3058%;width:29.5165%;height:4.1237%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:27.4914%;width:90.8397%;height:18.7858%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:4.5802%;top:47.7663%;width:90.8397%;height:18.7858%"></a>
+<a href="#dev" aria-label="Разработчик приложений" style="left:4.5802%;top:68.0412%;width:90.8397%;height:18.7858%"></a>
 </figure></article>
-<article id="git"><aside><div class="brand">оффер</div><h1>Поиск по навыку</h1><p>У трёх вакансий разный порог входа. Выберите «Без опыта» или откройте интересующую карточку.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Поиск по навыку" width="393" height="873" src="screens/03-git.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:51.908%;top:6.071%;width:42.748%;height:4.353%"></a>
-<a href="#empty" title="Ничего не найдено" aria-label="Ничего не найдено" style="left:4.580%;top:12.715%;width:65.394%;height:6.186%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:69.975%;top:13.173%;width:10.941%;height:5.269%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:82.697%;top:13.402%;width:10.433%;height:4.696%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:48.346%;top:21.306%;width:25.191%;height:4.124%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:27.491%;width:90.840%;height:18.786%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:4.580%;top:47.766%;width:90.840%;height:18.786%"></a>
-<a href="#dev" title="Разработчик приложений" aria-label="Разработчик приложений" style="left:4.580%;top:68.041%;width:90.840%;height:18.786%"></a>
+<article hidden id="git" data-name="Навык Git" data-step="Тренировка   /   3 из 11" data-text="У трёх вакансий разный порог входа. Выберите «Без опыта» или откройте интересующую карточку." data-action="Выбрать опыт" data-to="filter"><figure><img alt="Поиск по навыку" width="786" height="1746" draggable="false" src="screens/03-git.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:51.9084%;top:6.0710%;width:42.7481%;height:4.3528%"></a>
+<a href="#empty" aria-label="Ничего не найдено" style="left:4.5802%;top:12.7148%;width:65.3944%;height:6.1856%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:69.9746%;top:13.1730%;width:10.9415%;height:5.2692%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:82.6972%;top:13.4021%;width:10.4326%;height:4.6964%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:48.3461%;top:21.3058%;width:25.1908%;height:4.1237%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:27.4914%;width:90.8397%;height:18.7858%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:4.5802%;top:47.7663%;width:90.8397%;height:18.7858%"></a>
+<a href="#dev" aria-label="Разработчик приложений" style="left:4.5802%;top:68.0412%;width:90.8397%;height:18.7858%"></a>
 </figure></article>
-<article id="detail"><aside><div class="brand">оффер</div><h1>Учебная вакансия</h1><p>Сверьте требования с резюме Алексея. Письмо и ответы в учебном отклике останутся внутри тренировки.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Учебная вакансия" width="393" height="873" src="screens/04-detail.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:4.580%;top:5.727%;width:39.186%;height:4.353%"></a>
-<a href="#letter" title="Пробный отклик" aria-label="Пробный отклик" style="left:4.580%;top:72.394%;width:90.840%;height:6.415%"></a>
-<a href="#compare" title="Сравнение с резюме" aria-label="Сравнение с резюме" style="left:4.580%;top:80.069%;width:90.840%;height:5.727%"></a>
+<article hidden id="detail" data-name="Условия стажировки" data-step="Тренировка   /   6 из 11" data-text="Алексей подходит по обоим требованиям. Начните пробный отклик или сначала сравните вакансию с его резюме." data-action="Пробный отклик" data-to="letter"><figure><img alt="Учебная вакансия" width="786" height="1746" draggable="false" src="screens/04-detail.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:4.5802%;top:5.7274%;width:39.1858%;height:4.3528%"></a>
+<a href="#letter" aria-label="Пробный отклик" style="left:4.5802%;top:72.3940%;width:90.8397%;height:6.4147%"></a>
+<a href="#compare" aria-label="Сравнение с резюме" style="left:4.5802%;top:80.0687%;width:90.8397%;height:5.7274%"></a>
 </figure></article>
-<article id="compare"><aside><div class="brand">оффер</div><h1>Сравнение с резюме</h1><p>В резюме есть нужные навыки. Осталось объяснить, как Алексей проверял свой код. Перейдите к тренировке.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Сравнение с резюме" width="393" height="873" src="screens/05-compare.png">
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:12.944%;width:90.840%;height:8.706%"></a>
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:5.089%;top:81.443%;width:89.822%;height:6.415%"></a>
-<a href="#letter" title="Пробный отклик" aria-label="Пробный отклик" style="left:5.089%;top:89.347%;width:89.822%;height:5.727%"></a>
+<article hidden id="compare" data-name="Что уже умеет Алексей" data-step="Условия и отклик" data-text="В резюме есть нужные навыки. Осталось объяснить, как Алексей проверял свой код. Перейдите к тренировке." data-action="Пробный отклик" data-to="letter"><figure><img alt="Сравнение с резюме" width="786" height="1746" draggable="false" src="screens/05-compare.png">
+<a href="#detail" aria-label="Учебная вакансия" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:12.9439%;width:90.8397%;height:8.7056%"></a>
+<a href="#wizard" aria-label="Начнём с основ" style="left:5.0891%;top:81.4433%;width:89.8219%;height:6.4147%"></a>
+<a href="#letter" aria-label="Пробный отклик" style="left:5.0891%;top:89.3471%;width:89.8219%;height:5.7274%"></a>
 </figure></article>
-<article id="letter"><aside><div class="brand">оффер</div><h1>Пробный отклик</h1><p>Алексей выбрал первую версию резюме и написал короткое письмо. Нажмите «Начать собеседование».</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Пробный отклик" width="393" height="873" src="screens/06-letter.png">
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:13.631%;width:90.840%;height:9.278%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:60.051%;top:26.346%;width:34.860%;height:4.353%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:32.073%;width:90.840%;height:9.049%"></a>
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="letter" data-name="Письмо в «Старт»" data-step="Тренировка   /   7 из 11" data-text="Алексей выбрал первую версию резюме и написал короткое письмо. Нажмите «Начать собеседование»." data-action="Начать беседу" data-to="chat"><figure><img alt="Пробный отклик" width="786" height="1746" draggable="false" src="screens/06-letter.png">
+<a href="#detail" aria-label="Учебная вакансия" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:13.6312%;width:90.8397%;height:9.2784%"></a>
+<a href="#resume" aria-label="Резюме" style="left:60.0509%;top:26.3459%;width:34.8601%;height:4.3528%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:32.0733%;width:90.8397%;height:9.0493%"></a>
+<a href="#chat" aria-label="Собеседование" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="chat"><aside><div class="brand">оффер</div><h1>Собеседование</h1><p>Алексей описал проверку поиска в расписании. Откройте подсказку или отправьте ответ стрелкой справа внизу.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Собеседование" width="393" height="873" src="screens/07-chat.png">
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:2.799%;top:6.071%;width:10.178%;height:4.582%"></a>
-<a href="#hint" title="Подсказка к ответу" aria-label="Подсказка к ответу" style="left:84.987%;top:5.842%;width:10.433%;height:4.696%"></a>
-<a href="#hint" title="Подсказка к ответу" aria-label="Подсказка к ответу" style="left:51.399%;top:68.958%;width:43.766%;height:4.353%"></a>
-<a href="#sent" title="Конец беседы" aria-label="Конец беседы" style="left:81.170%;top:88.774%;width:11.196%;height:5.040%"></a>
+<article hidden id="chat" data-name="Вопрос о проекте" data-step="Тренировка   /   8 из 11" data-text="Алексей рассказывает, как проверял поиск. Прочитайте черновик, откройте подсказку или отправьте ответ." data-action="Отправить ответ" data-to="sent"><figure><img alt="Собеседование" width="786" height="1746" draggable="false" src="screens/07-chat.png">
+<a href="#apps" aria-label="Отклики" style="left:2.7990%;top:6.0710%;width:10.1781%;height:4.5819%"></a>
+<a href="#hint" aria-label="Подсказка к ответу" style="left:84.9873%;top:5.8419%;width:10.4326%;height:4.6964%"></a>
+<a href="#hint" aria-label="Подсказка к ответу" style="left:51.3995%;top:68.9576%;width:43.7659%;height:4.3528%"></a>
+<a href="#sent" aria-label="Конец беседы" style="left:81.1705%;top:88.7743%;width:11.1959%;height:5.0401%"></a>
 </figure></article>
-<article id="sent"><aside><div class="brand">оффер</div><h1>Конец беседы</h1><p>Тренировка закончилась. Откройте разбор и посмотрите, на какую фразу Алексея опирается совет.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Конец беседы" width="393" height="873" src="screens/08-sent.png">
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:2.799%;top:6.071%;width:10.178%;height:4.582%"></a>
-<a href="#report" title="Разбор собеседования" aria-label="Разбор собеседования" style="left:9.160%;top:84.651%;width:81.679%;height:6.415%"></a>
+<article hidden id="sent" data-name="Ответ принят" data-step="Тренировка   /   9 из 11" data-text="Тренировка закончилась. Откройте разбор и посмотрите, на какую фразу Алексея опирается совет." data-action="Открыть разбор" data-to="report"><figure><img alt="Конец беседы" width="786" height="1746" draggable="false" src="screens/08-sent.png">
+<a href="#apps" aria-label="Отклики" style="left:2.7990%;top:6.0710%;width:10.1781%;height:4.5819%"></a>
+<a href="#report" aria-label="Разбор собеседования" style="left:9.1603%;top:84.6506%;width:81.6794%;height:6.4147%"></a>
 </figure></article>
-<article id="report"><aside><div class="brand">оффер</div><h1>Разбор собеседования</h1><p>Перейдите к разделу «Опыт» или вернитесь на главную, чтобы увидеть отметку о завершённой тренировке.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Разбор собеседования" width="393" height="873" src="screens/09-report.png">
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#exp" title="Опыт и обучение" aria-label="Опыт и обучение" style="left:5.089%;top:83.620%;width:89.822%;height:6.415%"></a>
-<a href="#finished" title="Мой путь после тренировки" aria-label="Мой путь после тренировки" style="left:31.298%;top:91.409%;width:52.163%;height:4.353%"></a>
+<article hidden id="report" data-name="Разбор беседы" data-step="Тренировка   /   10 из 11" data-text="Перейдите к разделу об опыте или проверьте, как изменился план Алексея после тренировки." data-action="Проверить план" data-to="finished"><figure><img alt="Разбор собеседования" width="786" height="1746" draggable="false" src="screens/09-report.png">
+<a href="#apps" aria-label="Отклики" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#exp" aria-label="Опыт и обучение" style="left:5.0891%;top:83.6197%;width:89.8219%;height:6.4147%"></a>
+<a href="#finished" aria-label="Мой путь после тренировки" style="left:31.2977%;top:91.4089%;width:52.1628%;height:4.3528%"></a>
 </figure></article>
-<article id="apps"><aside><div class="brand">оффер</div><h1>Отклики</h1><p>Здесь можно вернуться к беседе или открыть прошлый разбор. На вкладке «Реальные» Алексей ведёт учёт своих откликов.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Отклики" width="393" height="873" src="screens/10-apps.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#real" title="Реальные отклики" aria-label="Реальные отклики" style="left:50.127%;top:13.058%;width:44.275%;height:4.811%"></a>
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:8.651%;top:47.995%;width:82.697%;height:5.956%"></a>
-<a href="#report" title="Разбор собеседования" aria-label="Разбор собеседования" style="left:4.580%;top:65.865%;width:90.840%;height:9.393%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:5.089%;top:78.809%;width:81.425%;height:4.353%"></a>
+<article hidden id="apps" data-name="Отклики" data-step="Собеседование" data-text="Здесь можно вернуться к беседе или открыть прошлый разбор. На вкладке «Реальные» Алексей ведёт учёт своих откликов." data-action="Открыть беседу" data-to="chat"><figure><img alt="Отклики" width="786" height="1746" draggable="false" src="screens/10-apps.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#real" aria-label="Реальные отклики" style="left:50.1272%;top:13.0584%;width:44.2748%;height:4.8110%"></a>
+<a href="#chat" aria-label="Собеседование" style="left:8.6514%;top:47.9954%;width:82.6972%;height:5.9565%"></a>
+<a href="#report" aria-label="Разбор собеседования" style="left:4.5802%;top:65.8648%;width:90.8397%;height:9.3929%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:5.0891%;top:78.8087%;width:81.4249%;height:4.3528%"></a>
 </figure></article>
-<article id="resume"><aside><div class="brand">оффер</div><h1>Резюме</h1><p>Посмотрите резюме Алексея, начните с пустого бланка или выберите импорт файла. Ниже есть пример для другой профессии.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Резюме" width="393" height="873" src="screens/11-resume.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#import" title="Импорт файла" aria-label="Импорт файла" style="left:51.399%;top:5.956%;width:42.748%;height:4.353%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:12.371%;width:90.840%;height:24.513%"></a>
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:4.580%;top:38.717%;width:90.840%;height:6.300%"></a>
-<a href="#example" title="Учебный пример" aria-label="Учебный пример" style="left:4.580%;top:62.085%;width:90.840%;height:8.477%"></a>
-<a href="#compare" title="Сравнение с резюме" aria-label="Сравнение с резюме" style="left:4.580%;top:71.707%;width:90.840%;height:8.477%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:5.089%;top:82.245%;width:84.733%;height:4.353%"></a>
+<article hidden id="resume" data-name="Резюме Алексея" data-step="Резюме" data-text="Откройте анкету Алексея, импортируйте пример из PDF или посмотрите резюме для другой профессии." data-action="Открыть анкету" data-to="wizard"><figure><img alt="Резюме" width="786" height="1746" draggable="false" src="screens/11-resume.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#import" aria-label="Импорт файла" style="left:51.3995%;top:5.9565%;width:42.7481%;height:4.3528%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:12.3711%;width:90.8397%;height:24.5132%"></a>
+<a href="#wizard" aria-label="Начнём с основ" style="left:4.5802%;top:38.7171%;width:90.8397%;height:6.3001%"></a>
+<a href="#example" aria-label="Учебный пример" style="left:4.5802%;top:62.0848%;width:90.8397%;height:8.4765%"></a>
+<a href="#compare" aria-label="Сравнение с резюме" style="left:4.5802%;top:71.7068%;width:90.8397%;height:8.4765%"></a>
+<a href="#area" aria-label="Направление" style="left:5.0891%;top:82.2451%;width:84.7328%;height:4.3528%"></a>
 </figure></article>
-<article id="preview"><aside><div class="brand">оффер</div><h1>Просмотр резюме</h1><p>Сравните резюме с требованиями стажировки. Если не хватает подробностей, нажмите «Изменить».</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Просмотр резюме" width="393" height="873" src="screens/12-preview.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:60.305%;top:5.727%;width:34.606%;height:4.353%"></a>
-<a href="#compare" title="Сравнение с резюме" aria-label="Сравнение с резюме" style="left:4.580%;top:77.549%;width:90.840%;height:6.415%"></a>
+<article hidden id="preview" data-name="Текст резюме" data-step="Резюме" data-text="Сравните резюме с требованиями стажировки. Если не хватает подробностей, нажмите «Изменить»." data-action="Сверить с вакансией" data-to="compare"><figure><img alt="Просмотр резюме" width="786" height="1746" draggable="false" src="screens/12-preview.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#wizard" aria-label="Начнём с основ" style="left:60.3053%;top:5.7274%;width:34.6056%;height:4.3528%"></a>
+<a href="#compare" aria-label="Сравнение с резюме" style="left:4.5802%;top:77.5487%;width:90.8397%;height:6.4147%"></a>
 </figure></article>
-<article id="wizard"><aside><div class="brand">оффер</div><h1>Начнём с основ</h1><p>Алексей ищет стажировку в Android-команде. Должность и короткий текст о себе уже заполнены.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Начнём с основ" width="393" height="873" src="screens/13-wizard.png">
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:2.545%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:85.751%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#skills" title="Что ты умеешь" aria-label="Что ты умеешь" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="wizard" data-name="Основные сведения" data-step="Резюме" data-text="Алексей ищет стажировку в Android-команде. Должность и короткий текст о себе уже заполнены." data-action="Перейти к навыкам" data-to="skills"><figure><img alt="Начнём с основ" width="786" height="1746" draggable="false" src="screens/13-wizard.png">
+<a href="#resume" aria-label="Резюме" style="left:2.5445%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#resume" aria-label="Резюме" style="left:85.7506%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#skills" aria-label="Что ты умеешь" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="skills"><aside><div class="brand">оффер</div><h1>Что ты умеешь</h1><p>Алексей работал с Kotlin и Compose в учебном проекте. Дальше он расскажет, какую часть проекта сделал сам.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Что ты умеешь" width="393" height="873" src="screens/14-skills.png">
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:2.545%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:85.751%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#exp" title="Опыт и обучение" aria-label="Опыт и обучение" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="skills" data-name="Навыки" data-step="Резюме" data-text="Алексей работал с Kotlin и Compose в учебном проекте. Дальше он расскажет, какую часть проекта сделал сам." data-action="Указать опыт" data-to="exp"><figure><img alt="Что ты умеешь" width="786" height="1746" draggable="false" src="screens/14-skills.png">
+<a href="#wizard" aria-label="Начнём с основ" style="left:2.5445%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#resume" aria-label="Резюме" style="left:85.7506%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#exp" aria-label="Опыт и обучение" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="exp"><aside><div class="brand">оффер</div><h1>Опыт и обучение</h1><p>В разделе об опыте Алексей описал свою часть командной работы. Следующий шаг покажет весь текст резюме.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Опыт и обучение" width="393" height="873" src="screens/15-exp.png">
-<a href="#skills" title="Что ты умеешь" aria-label="Что ты умеешь" style="left:2.545%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:85.751%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#check" title="Проверь результат" aria-label="Проверь результат" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="exp" data-name="Опыт и учёба" data-step="Резюме" data-text="Алексей отвечал за поиск в расписании. В анкете он указал, какую часть проекта сделал сам." data-action="Проверить резюме" data-to="check"><figure><img alt="Опыт и обучение" width="786" height="1746" draggable="false" src="screens/15-exp.png">
+<a href="#skills" aria-label="Что ты умеешь" style="left:2.5445%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#resume" aria-label="Резюме" style="left:85.7506%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#check" aria-label="Проверь результат" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="check"><aside><div class="brand">оффер</div><h1>Проверь результат</h1><p>Проверьте текст перед сохранением. По стрелке вверху можно вернуться к описанию опыта.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Проверь результат" width="393" height="873" src="screens/16-check.png">
-<a href="#exp" title="Опыт и обучение" aria-label="Опыт и обучение" style="left:2.545%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:85.751%;top:5.613%;width:10.178%;height:4.582%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="check" data-name="Проверка фактов" data-step="Резюме" data-text="Проверьте текст перед сохранением. По стрелке вверху можно вернуться к описанию опыта." data-action="Сохранить версию" data-to="preview"><figure><img alt="Проверь результат" width="786" height="1746" draggable="false" src="screens/16-check.png">
+<a href="#exp" aria-label="Опыт и обучение" style="left:2.5445%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#resume" aria-label="Резюме" style="left:85.7506%;top:5.6128%;width:10.1781%;height:4.5819%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="profile"><aside><div class="brand">оффер</div><h1>Профиль</h1><p>Откройте данные Алексея, проверьте реальные отклики или посмотрите профиль в тёмной теме.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Профиль" width="393" height="873" src="screens/17-profile.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:60.305%;top:5.727%;width:34.606%;height:4.353%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:4.580%;top:13.288%;width:90.840%;height:14.204%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:4.580%;top:35.739%;width:90.840%;height:8.362%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:4.580%;top:44.101%;width:90.840%;height:8.362%"></a>
-<a href="#real" title="Реальные отклики" aria-label="Реальные отклики" style="left:4.580%;top:52.463%;width:90.840%;height:8.362%"></a>
-<a href="#darkprofile" title="Тёмная тема" aria-label="Тёмная тема" style="left:66.667%;top:70.561%;width:28.753%;height:11.340%"></a>
+<article hidden id="profile" data-name="Профиль" data-step="Профиль и примеры" data-text="Откройте данные Алексея, проверьте реальные отклики или посмотрите профиль в тёмной теме." data-action="Тёмная тема" data-to="darkprofile"><figure><img alt="Профиль" width="786" height="1746" draggable="false" src="screens/17-profile.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#area" aria-label="Направление" style="left:60.3053%;top:5.7274%;width:34.6056%;height:4.3528%"></a>
+<a href="#area" aria-label="Направление" style="left:4.5802%;top:13.2875%;width:90.8397%;height:14.2039%"></a>
+<a href="#area" aria-label="Направление" style="left:4.5802%;top:35.7388%;width:90.8397%;height:8.3620%"></a>
+<a href="#resume" aria-label="Резюме" style="left:4.5802%;top:44.1008%;width:90.8397%;height:8.3620%"></a>
+<a href="#real" aria-label="Реальные отклики" style="left:4.5802%;top:52.4628%;width:90.8397%;height:8.3620%"></a>
+<a href="#darkprofile" aria-label="Тёмная тема" style="left:66.6667%;top:70.5613%;width:28.7532%;height:11.3402%"></a>
 </figure></article>
-<article id="area"><aside><div class="brand">оффер</div><h1>Направление</h1><p>Алексей выбрал разработку и удалённую работу. Откройте вакансии этого направления.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Направление" width="393" height="873" src="screens/18-area.png">
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#exp" title="Опыт и обучение" aria-label="Опыт и обучение" style="left:5.089%;top:77.320%;width:83.969%;height:4.353%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="area" data-name="Направление" data-step="Профиль и примеры" data-text="Алексей выбрал разработку и удалённую работу. Откройте вакансии этого направления." data-action="Открыть вакансии" data-to="jobs"><figure><img alt="Направление" width="786" height="1746" draggable="false" src="screens/18-area.png">
+<a href="#profile" aria-label="Профиль" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#exp" aria-label="Опыт и обучение" style="left:5.0891%;top:77.3196%;width:83.9695%;height:4.3528%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="own"><aside><div class="brand">оффер</div><h1>Своя вакансия</h1><p>Здесь Алексей записывает условия вакансии, которую нашёл сам. После сохранения откроется карточка отклика.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Своя вакансия" width="393" height="873" src="screens/19-own.png">
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#tracking" title="Отклик в студию" aria-label="Отклик в студию" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="own" data-name="Своя вакансия" data-step="Свои вакансии" data-text="Здесь Алексей записывает условия вакансии, которую нашёл сам. После сохранения откроется карточка отклика." data-action="Сохранить вакансию" data-to="tracking"><figure><img alt="Своя вакансия" width="786" height="1746" draggable="false" src="screens/19-own.png">
+<a href="#jobs" aria-label="Каталог" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#tracking" aria-label="Отклик в студию" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="real"><aside><div class="brand">оффер</div><h1>Реальные отклики</h1><p>Откройте запись о стажировке в студии «Полюс» или добавьте ещё одну вакансию.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Реальные отклики" width="393" height="873" src="screens/20-real.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:5.598%;top:13.058%;width:44.275%;height:4.811%"></a>
-<a href="#tracking" title="Отклик в студию" aria-label="Отклик в студию" style="left:4.580%;top:27.491%;width:90.840%;height:25.659%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:4.580%;top:55.556%;width:90.840%;height:6.186%"></a>
+<article hidden id="real" data-name="Личные отклики" data-step="Свои вакансии" data-text="Откройте запись о стажировке в студии «Полюс» или добавьте ещё одну вакансию." data-action="Открыть отклик" data-to="tracking"><figure><img alt="Реальные отклики" width="786" height="1746" draggable="false" src="screens/20-real.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:5.5980%;top:13.0584%;width:44.2748%;height:4.8110%"></a>
+<a href="#tracking" aria-label="Отклик в студию" style="left:4.5802%;top:27.4914%;width:90.8397%;height:25.6586%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:4.5802%;top:55.5556%;width:90.8397%;height:6.1856%"></a>
 </figure></article>
-<article id="hint"><aside><div class="brand">оффер</div><h1>Подсказка к ответу</h1><p>Вспомните один случай проверки поиска. Вернитесь в чат и сравните подсказку с черновиком ответа.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Подсказка к ответу" width="393" height="873" src="screens/21-hint.png">
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#chat" title="Собеседование" aria-label="Собеседование" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="hint" data-name="Подсказка" data-step="Собеседование" data-text="Какую группу выбрал Алексей, что ввёл в поиске и что увидел после очистки строки? Ответ на эти три вопроса уже есть в черновике." data-action="Вернуться в чат" data-to="chat"><figure><img alt="Подсказка к ответу" width="786" height="1746" draggable="false" src="screens/21-hint.png">
+<a href="#chat" aria-label="Собеседование" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#chat" aria-label="Собеседование" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="reject"><aside><div class="brand">оффер</div><h1>Разбор отказа</h1><p>Сравните ответ студии с текстом резюме. Из сообщения компании нельзя узнать точную причину отказа.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Разбор отказа" width="393" height="873" src="screens/22-reject.png">
-<a href="#tracking" title="Отклик в студию" aria-label="Отклик в студию" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#tracking" title="Отклик в студию" aria-label="Отклик в студию" style="left:4.580%;top:13.058%;width:90.840%;height:9.278%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:74.227%;width:90.840%;height:8.935%"></a>
-<a href="#exp" title="Опыт и обучение" aria-label="Опыт и обучение" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="reject" data-name="Ответ компании" data-step="Свои вакансии" data-text="Сравните ответ студии с текстом резюме. Из сообщения компании нельзя узнать точную причину отказа." data-action="Уточнить опыт" data-to="exp"><figure><img alt="Разбор отказа" width="786" height="1746" draggable="false" src="screens/22-reject.png">
+<a href="#tracking" aria-label="Отклик в студию" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#tracking" aria-label="Отклик в студию" style="left:4.5802%;top:13.0584%;width:90.8397%;height:9.2784%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:74.2268%;width:90.8397%;height:8.9347%"></a>
+<a href="#exp" aria-label="Опыт и обучение" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="import"><aside><div class="brand">оффер</div><h1>Импорт файла</h1><p>В примере уже выбран PDF. Откройте распознанные поля, чтобы проверить их до сохранения.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Импорт файла" width="393" height="873" src="screens/23-import.png">
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="import" data-name="Импорт файла" data-step="Профиль и примеры" data-text="В примере уже выбран PDF. Откройте распознанные поля, чтобы проверить их до сохранения." data-action="Проверить поля" data-to="wizard"><figure><img alt="Импорт файла" width="786" height="1746" draggable="false" src="screens/23-import.png">
+<a href="#resume" aria-label="Резюме" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#wizard" aria-label="Начнём с основ" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="example"><aside><div class="brand">оффер</div><h1>Учебный пример</h1><p>Посмотрите, как в первом резюме можно описать опыт без трудового договора. Кнопка внизу открывает собственный бланк.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Учебный пример" width="393" height="873" src="screens/24-example.png">
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#wizard" title="Начнём с основ" aria-label="Начнём с основ" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="example" data-name="Пример резюме" data-step="Профиль и примеры" data-text="Посмотрите, как в первом резюме можно описать опыт без трудового договора. Кнопка внизу открывает собственный бланк." data-action="Создать резюме" data-to="wizard"><figure><img alt="Учебный пример" width="786" height="1746" draggable="false" src="screens/24-example.png">
+<a href="#resume" aria-label="Резюме" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#wizard" aria-label="Начнём с основ" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="darkprofile"><aside><div class="brand">оффер</div><h1>Тёмная тема</h1><p>Сравните контраст текста и значков в двух темах. Светлое оформление можно вернуть внизу экрана.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Тёмная тема" width="393" height="873" src="screens/25-darkprofile.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:60.305%;top:5.727%;width:34.606%;height:4.353%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:4.580%;top:13.288%;width:90.840%;height:14.204%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:4.580%;top:35.739%;width:90.840%;height:8.362%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:4.580%;top:44.101%;width:90.840%;height:8.362%"></a>
-<a href="#real" title="Реальные отклики" aria-label="Реальные отклики" style="left:4.580%;top:52.463%;width:90.840%;height:8.362%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:4.580%;top:70.561%;width:28.753%;height:11.340%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:35.623%;top:70.561%;width:28.753%;height:11.340%"></a>
+<article hidden id="darkprofile" data-name="Тёмная тема" data-step="Профиль и примеры" data-text="Сравните контраст текста и значков в двух темах. Светлое оформление можно вернуть внизу экрана." data-action="Светлая тема" data-to="profile"><figure><img alt="Тёмная тема" width="786" height="1746" draggable="false" src="screens/25-darkprofile.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#area" aria-label="Направление" style="left:60.3053%;top:5.7274%;width:34.6056%;height:4.3528%"></a>
+<a href="#area" aria-label="Направление" style="left:4.5802%;top:13.2875%;width:90.8397%;height:14.2039%"></a>
+<a href="#area" aria-label="Направление" style="left:4.5802%;top:35.7388%;width:90.8397%;height:8.3620%"></a>
+<a href="#resume" aria-label="Резюме" style="left:4.5802%;top:44.1008%;width:90.8397%;height:8.3620%"></a>
+<a href="#real" aria-label="Реальные отклики" style="left:4.5802%;top:52.4628%;width:90.8397%;height:8.3620%"></a>
+<a href="#profile" aria-label="Профиль" style="left:4.5802%;top:70.5613%;width:28.7532%;height:11.3402%"></a>
+<a href="#profile" aria-label="Профиль" style="left:35.6234%;top:70.5613%;width:28.7532%;height:11.3402%"></a>
 </figure></article>
-<article id="filter"><aside><div class="brand">оффер</div><h1>Фильтры вакансий</h1><p>Выбраны удалённая работа и стажировка без опыта. Нажмите «Показать 1 вакансию».</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Фильтры вакансий" width="393" height="873" src="screens/26-filter.png">
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:60.305%;top:5.727%;width:34.606%;height:4.353%"></a>
-<a href="#area" title="Направление" aria-label="Направление" style="left:4.580%;top:19.931%;width:90.840%;height:8.133%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:36.197%;width:90.840%;height:5.842%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:4.580%;top:47.881%;width:90.840%;height:5.842%"></a>
-<a href="#dev" title="Разработчик приложений" aria-label="Разработчик приложений" style="left:4.580%;top:53.723%;width:90.840%;height:5.842%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:4.580%;top:67.927%;width:90.840%;height:5.842%"></a>
-<a href="#filtered" title="Стажировка без опыта" aria-label="Стажировка без опыта" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="filter" data-name="Фильтры" data-step="Тренировка   /   4 из 11" data-text="Выбраны удалённая работа и стажировка без опыта. Нажмите «Показать 1 вакансию»." data-action="Показать вакансию" data-to="filtered"><figure><img alt="Фильтры вакансий" width="786" height="1746" draggable="false" src="screens/26-filter.png">
+<a href="#jobs" aria-label="Каталог" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:60.3053%;top:5.7274%;width:34.6056%;height:4.3528%"></a>
+<a href="#area" aria-label="Направление" style="left:4.5802%;top:19.9313%;width:90.8397%;height:8.1329%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:36.1970%;width:90.8397%;height:5.8419%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:4.5802%;top:47.8809%;width:90.8397%;height:5.8419%"></a>
+<a href="#dev" aria-label="Разработчик приложений" style="left:4.5802%;top:53.7228%;width:90.8397%;height:5.8419%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:4.5802%;top:67.9267%;width:90.8397%;height:5.8419%"></a>
+<a href="#filtered" aria-label="Стажировка без опыта" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="jr"><aside><div class="brand">оффер</div><h1>Junior-разработчик</h1><p>На этой позиции ждут опыт до года. Сравните условия со стажировкой для начинающих.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Junior-разработчик" width="393" height="873" src="screens/27-jr.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:5.727%;width:39.186%;height:4.353%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:72.394%;width:90.840%;height:6.415%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:16.285%;top:80.871%;width:72.265%;height:4.353%"></a>
+<article hidden id="jr" data-name="Младший разработчик" data-step="Условия и отклик" data-text="На этой позиции ждут опыт до года. Сравните условия со стажировкой для начинающих." data-action="Смотреть стажировку" data-to="detail"><figure><img alt="Junior-разработчик" width="786" height="1746" draggable="false" src="screens/27-jr.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:5.7274%;width:39.1858%;height:4.3528%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:72.3940%;width:90.8397%;height:6.4147%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:16.2850%;top:80.8706%;width:72.2646%;height:4.3528%"></a>
 </figure></article>
-<article id="dev"><aside><div class="brand">оффер</div><h1>Разработчик приложений</h1><p>Здесь придётся проверять чужой код. Перейдите к вакансии без опыта, чтобы сравнить круг задач.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Разработчик приложений" width="393" height="873" src="screens/28-dev.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:5.727%;width:39.186%;height:4.353%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:72.394%;width:90.840%;height:6.415%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:16.285%;top:80.871%;width:72.265%;height:4.353%"></a>
+<article hidden id="dev" data-name="Опыт от года" data-step="Условия и отклик" data-text="Здесь придётся проверять чужой код. Перейдите к вакансии без опыта, чтобы сравнить круг задач." data-action="Смотреть стажировку" data-to="detail"><figure><img alt="Разработчик приложений" width="786" height="1746" draggable="false" src="screens/28-dev.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:5.7274%;width:39.1858%;height:4.3528%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:72.3940%;width:90.8397%;height:6.4147%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:16.2850%;top:80.8706%;width:72.2646%;height:4.3528%"></a>
 </figure></article>
-<article id="tracking"><aside><div class="brand">оффер</div><h1>Отклик в студию</h1><p>В карточке сохранено, какое резюме ушло в студию. Откройте разбор ответа компании.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Отклик в студию" width="393" height="873" src="screens/29-tracking.png">
-<a href="#real" title="Реальные отклики" aria-label="Реальные отклики" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:60.305%;top:5.727%;width:34.606%;height:4.353%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:54.066%;width:90.840%;height:8.706%"></a>
-<a href="#reject" title="Разбор отказа" aria-label="Разбор отказа" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="tracking" data-name="Отклик в студию" data-step="Свои вакансии" data-text="В карточке сохранено, какое резюме ушло в студию. Откройте разбор ответа компании." data-action="Разобрать ответ" data-to="reject"><figure><img alt="Отклик в студию" width="786" height="1746" draggable="false" src="screens/29-tracking.png">
+<a href="#real" aria-label="Реальные отклики" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:60.3053%;top:5.7274%;width:34.6056%;height:4.3528%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:54.0664%;width:90.8397%;height:8.7056%"></a>
+<a href="#reject" aria-label="Разбор отказа" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="empty"><aside><div class="brand">оффер</div><h1>Ничего не найдено</h1><p>В учебном каталоге нет совпадений по GitLab. Вернитесь к более широкому запросу Git.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Ничего не найдено" width="393" height="873" src="screens/30-empty.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:51.908%;top:6.071%;width:42.748%;height:4.353%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:12.715%;width:65.394%;height:6.186%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:69.975%;top:13.173%;width:10.941%;height:5.269%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:82.697%;top:13.402%;width:10.433%;height:4.696%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:22.137%;top:61.856%;width:55.725%;height:5.727%"></a>
+<article hidden id="empty" data-name="Нет совпадений" data-step="Поиск стажировки" data-text="В учебном каталоге нет совпадений по GitLab. Вернитесь к более широкому запросу Git." data-action="Искать по Git" data-to="git"><figure><img alt="Ничего не найдено" width="786" height="1746" draggable="false" src="screens/30-empty.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:51.9084%;top:6.0710%;width:42.7481%;height:4.3528%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:12.7148%;width:65.3944%;height:6.1856%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:69.9746%;top:13.1730%;width:10.9415%;height:5.2692%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:82.6972%;top:13.4021%;width:10.4326%;height:4.6964%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:22.1374%;top:61.8557%;width:55.7252%;height:5.7274%"></a>
 </figure></article>
-<article id="filtered"><aside><div class="brand">оффер</div><h1>Стажировка без опыта</h1><p>Под оба условия подходит вакансия компании «Старт». Откройте её или сбросьте фильтры.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Стажировка без опыта" width="393" height="873" src="screens/31-filtered.png">
-<a href="#home" title="Мой путь" aria-label="Мой путь" style="left:5.089%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#own" title="Своя вакансия" aria-label="Своя вакансия" style="left:51.908%;top:6.071%;width:42.748%;height:4.353%"></a>
-<a href="#empty" title="Ничего не найдено" aria-label="Ничего не найдено" style="left:4.580%;top:12.715%;width:65.394%;height:6.186%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:69.975%;top:13.173%;width:10.941%;height:5.269%"></a>
-<a href="#filter" title="Фильтры вакансий" aria-label="Фильтры вакансий" style="left:82.697%;top:13.402%;width:10.433%;height:4.696%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:4.580%;top:21.191%;width:33.588%;height:4.353%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:40.204%;top:21.191%;width:32.061%;height:4.353%"></a>
-<a href="#git" title="Поиск по навыку" aria-label="Поиск по навыку" style="left:72.774%;top:21.191%;width:22.646%;height:4.353%"></a>
-<a href="#detail" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:27.721%;width:90.840%;height:18.786%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:8.142%;top:67.125%;width:84.733%;height:9.164%"></a>
-<a href="#dev" title="Разработчик приложений" aria-label="Разработчик приложений" style="left:8.142%;top:76.403%;width:84.733%;height:9.164%"></a>
+<article hidden id="filtered" data-name="Без опыта" data-step="Тренировка   /   5 из 11" data-text="В «Старте» можно работать удалённо и без опыта. Ниже показаны две вакансии с более высокими требованиями." data-action="Открыть стажировку" data-to="detail"><figure><img alt="Стажировка без опыта" width="786" height="1746" draggable="false" src="screens/31-filtered.png">
+<a href="#home" aria-label="Мой путь" style="left:5.0891%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#own" aria-label="Своя вакансия" style="left:51.9084%;top:6.0710%;width:42.7481%;height:4.3528%"></a>
+<a href="#empty" aria-label="Ничего не найдено" style="left:4.5802%;top:12.7148%;width:65.3944%;height:6.1856%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:69.9746%;top:13.1730%;width:10.9415%;height:5.2692%"></a>
+<a href="#filter" aria-label="Фильтры вакансий" style="left:82.6972%;top:13.4021%;width:10.4326%;height:4.6964%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:4.5802%;top:21.1913%;width:33.5878%;height:4.3528%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:40.2036%;top:21.1913%;width:32.0611%;height:4.3528%"></a>
+<a href="#git" aria-label="Поиск по навыку" style="left:72.7735%;top:21.1913%;width:22.6463%;height:4.3528%"></a>
+<a href="#detail" aria-label="Учебная вакансия" style="left:4.5802%;top:27.7205%;width:90.8397%;height:18.7858%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:8.1425%;top:67.1249%;width:84.7328%;height:9.1638%"></a>
+<a href="#dev" aria-label="Разработчик приложений" style="left:8.1425%;top:76.4032%;width:84.7328%;height:9.1638%"></a>
 </figure></article>
-<article id="finished"><aside><div class="brand">оффер</div><h1>Мой путь после тренировки</h1><p>Собеседование отмечено в плане. Из карточки можно снова открыть разбор и найти цитату из ответа.</p><small>Вакансии и ответы заданы заранее. Отклики не отправляются.</small><nav><a href="#home" aria-current="true">Первая стажировка</a><a href="#actual">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Мой путь после тренировки" width="393" height="873" src="screens/32-finished.png">
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:23.155%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#resume" title="Резюме" aria-label="Резюме" style="left:40.967%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#apps" title="Отклики" aria-label="Отклики" style="left:59.033%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:76.845%;top:89.805%;width:18.066%;height:6.071%"></a>
-<a href="#profile" title="Профиль" aria-label="Профиль" style="left:84.987%;top:5.727%;width:9.924%;height:4.467%"></a>
-<a href="#report" title="Разбор собеседования" aria-label="Разбор собеседования" style="left:9.160%;top:36.884%;width:81.679%;height:5.842%"></a>
-<a href="#preview" title="Просмотр резюме" aria-label="Просмотр резюме" style="left:4.580%;top:52.921%;width:90.840%;height:6.300%"></a>
-<a href="#compare" title="Сравнение с резюме" aria-label="Сравнение с резюме" style="left:4.580%;top:59.221%;width:90.840%;height:6.300%"></a>
-<a href="#report" title="Разбор собеседования" aria-label="Разбор собеседования" style="left:4.580%;top:65.521%;width:90.840%;height:6.300%"></a>
-<a href="#jobs" title="Каталог" aria-label="Каталог" style="left:60.051%;top:74.341%;width:34.860%;height:4.353%"></a>
-<a href="#jr" title="Junior-разработчик" aria-label="Junior-разработчик" style="left:4.580%;top:79.611%;width:90.840%;height:7.789%"></a>
+<article hidden id="finished" data-name="Беседа завершена" data-step="Тренировка   /   11 из 11" data-text="В плане появилась вторая отметка. Алексей может вернуться к разбору, сверить резюме с вакансией или попробовать другой сценарий." data-action="Другие сценарии" data-to="menu"><figure><img alt="Мой путь после тренировки" width="786" height="1746" draggable="false" src="screens/32-finished.png">
+<a href="#jobs" aria-label="Каталог" style="left:23.1552%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#resume" aria-label="Резюме" style="left:40.9669%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#apps" aria-label="Отклики" style="left:59.0331%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:76.8448%;top:89.8053%;width:18.0662%;height:6.0710%"></a>
+<a href="#profile" aria-label="Профиль" style="left:84.9873%;top:5.7274%;width:9.9237%;height:4.4674%"></a>
+<a href="#report" aria-label="Разбор собеседования" style="left:9.1603%;top:36.8843%;width:81.6794%;height:5.8419%"></a>
+<a href="#preview" aria-label="Просмотр резюме" style="left:4.5802%;top:52.9210%;width:90.8397%;height:6.3001%"></a>
+<a href="#compare" aria-label="Сравнение с резюме" style="left:4.5802%;top:59.2211%;width:90.8397%;height:6.3001%"></a>
+<a href="#report" aria-label="Разбор собеседования" style="left:4.5802%;top:65.5212%;width:90.8397%;height:6.3001%"></a>
+<a href="#jobs" aria-label="Каталог" style="left:60.0509%;top:74.3414%;width:34.8601%;height:4.3528%"></a>
+<a href="#jr" aria-label="Junior-разработчик" style="left:4.5802%;top:79.6105%;width:90.8397%;height:7.7892%"></a>
 </figure></article>
-<article id="actual"><aside><div class="brand">оффер</div><h1>Вакансии с рынка</h1><p>В этой концепции вакансии с рынка вынесены на отдельную вкладку. Откройте стажировку в студии «Полюс».</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Вакансии с рынка" width="393" height="873" src="concepts/01-actual.png">
-<a href="#study" title="Выбор источника" aria-label="Выбор источника" style="left:5.598%;top:13.517%;width:44.275%;height:4.811%"></a>
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:4.580%;top:36.312%;width:90.840%;height:26.690%"></a>
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:4.580%;top:66.208%;width:90.840%;height:8.935%"></a>
+<article hidden id="actual" data-name="Вакансии с рынка" data-step="Голосовой ответ   /   1 из 5" data-text="Концепция для следующей версии. Алексей выбирает стажировку из внешнего каталога, чтобы потренироваться отвечать вслух." data-action="Выбрать стажировку" data-to="vac"><figure><img alt="Вакансии с рынка" width="786" height="1746" draggable="false" src="concepts/01-actual.png">
+<a href="#study" aria-label="Выбор источника" style="left:5.5980%;top:13.5166%;width:44.2748%;height:4.8110%"></a>
+<a href="#vac" aria-label="Переход к работодателю" style="left:4.5802%;top:36.3116%;width:90.8397%;height:26.6896%"></a>
+<a href="#vac" aria-label="Переход к работодателю" style="left:4.5802%;top:66.2085%;width:90.8397%;height:8.9347%"></a>
 </figure></article>
-<article id="vac"><aside><div class="brand">оффер</div><h1>Переход к работодателю</h1><p>До отклика можно проверить условия у источника или потренироваться отвечать вслух.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Переход к работодателю" width="393" height="873" src="concepts/02-vac.png">
-<a href="#actual" title="Вакансии с рынка" aria-label="Вакансии с рынка" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:4.580%;top:78.809%;width:90.840%;height:6.529%"></a>
-<a href="#source" title="Внешняя ссылка" aria-label="Внешняя ссылка" style="left:4.580%;top:87.285%;width:90.840%;height:6.300%"></a>
+<article hidden id="vac" data-name="Стажёр Android" data-step="Голосовой ответ   /   2 из 5" data-text="До отклика можно проверить условия у источника или потренироваться отвечать вслух." data-action="Ответить голосом" data-to="voice"><figure><img alt="Переход к работодателю" width="786" height="1746" draggable="false" src="concepts/02-vac.png">
+<a href="#actual" aria-label="Вакансии с рынка" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#voice" aria-label="Голосовое интервью" style="left:4.5802%;top:78.8087%;width:90.8397%;height:6.5292%"></a>
+<a href="#source" aria-label="Внешняя ссылка" style="left:4.5802%;top:87.2852%;width:90.8397%;height:6.3001%"></a>
 </figure></article>
-<article id="voice"><aside><div class="brand">оффер</div><h1>Голосовое интервью</h1><p>Алексей рассказывает о поиске в приложении с расписанием. Завершите запись, чтобы увидеть расшифровку.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Голосовое интервью" width="393" height="873" src="concepts/03-voice.png">
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#transcript" title="Проверка расшифровки" aria-label="Проверка расшифровки" style="left:4.580%;top:34.708%;width:90.840%;height:35.281%"></a>
-<a href="#transcript" title="Проверка расшифровки" aria-label="Проверка расшифровки" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="voice" data-name="Ответ голосом" data-step="Голосовой ответ   /   3 из 5" data-text="Алексей объясняет, как проверял поиск в расписании. Запись имитируется, доступ к микрофону не нужен." data-action="Завершить запись" data-to="transcript"><figure><img alt="Голосовое интервью" width="786" height="1746" draggable="false" src="concepts/03-voice.png">
+<a href="#vac" aria-label="Переход к работодателю" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#transcript" aria-label="Проверка расшифровки" style="left:4.5802%;top:34.7079%;width:90.8397%;height:35.2806%"></a>
+<a href="#transcript" aria-label="Проверка расшифровки" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="transcript"><aside><div class="brand">оффер</div><h1>Проверка расшифровки</h1><p>Прочитайте расшифровку. Ответ можно записать повторно или отправить на разбор.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Проверка расшифровки" width="393" height="873" src="concepts/04-transcript.png">
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:4.580%;top:25.315%;width:90.840%;height:10.195%"></a>
-<a href="#follow" title="Обратная связь" aria-label="Обратная связь" style="left:5.089%;top:81.329%;width:89.822%;height:6.415%"></a>
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:4.580%;top:89.003%;width:90.840%;height:5.956%"></a>
+<article hidden id="transcript" data-name="Текст ответа" data-step="Голосовой ответ   /   4 из 5" data-text="Прочитайте расшифровку. Ответ можно записать повторно или отправить на разбор." data-action="Отправить ответ" data-to="follow"><figure><img alt="Проверка расшифровки" width="786" height="1746" draggable="false" src="concepts/04-transcript.png">
+<a href="#voice" aria-label="Голосовое интервью" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#voice" aria-label="Голосовое интервью" style="left:4.5802%;top:25.3150%;width:90.8397%;height:10.1947%"></a>
+<a href="#follow" aria-label="Обратная связь" style="left:5.0891%;top:81.3288%;width:89.8219%;height:6.4147%"></a>
+<a href="#voice" aria-label="Голосовое интервью" style="left:4.5802%;top:89.0034%;width:90.8397%;height:5.9565%"></a>
 </figure></article>
-<article id="follow"><aside><div class="brand">оффер</div><h1>Обратная связь</h1><p>Сравните исходную фразу с предложением для следующей попытки. Можно повторить тренировку или вернуться к вакансиям.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Обратная связь" width="393" height="873" src="concepts/05-follow.png">
-<a href="#transcript" title="Проверка расшифровки" aria-label="Проверка расшифровки" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:5.089%;top:80.527%;width:89.822%;height:6.415%"></a>
-<a href="#actual" title="Вакансии с рынка" aria-label="Вакансии с рынка" style="left:5.089%;top:89.003%;width:89.822%;height:5.956%"></a>
+<article hidden id="follow" data-name="Рекомендация" data-step="Голосовой ответ   /   5 из 5" data-text="Сравните исходную фразу с предложением для следующей попытки. Можно повторить тренировку или вернуться к вакансиям." data-action="Другие сценарии" data-to="menu"><figure><img alt="Обратная связь" width="786" height="1746" draggable="false" src="concepts/05-follow.png">
+<a href="#transcript" aria-label="Проверка расшифровки" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#voice" aria-label="Голосовое интервью" style="left:5.0891%;top:80.5269%;width:89.8219%;height:6.4147%"></a>
+<a href="#actual" aria-label="Вакансии с рынка" style="left:5.0891%;top:89.0034%;width:89.8219%;height:5.9565%"></a>
 </figure></article>
-<article id="study"><aside><div class="brand">оффер</div><h1>Выбор источника</h1><p>На этой вкладке остались учебные вакансии. Откройте карточку «Стажёр-разработчик».</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Выбор источника" width="393" height="873" src="concepts/06-study.png">
-<a href="#actual" title="Вакансии с рынка" aria-label="Вакансии с рынка" style="left:50.127%;top:13.517%;width:44.275%;height:4.811%"></a>
-<a href="#studyvac" title="Учебная вакансия" aria-label="Учебная вакансия" style="left:4.580%;top:36.312%;width:90.840%;height:26.690%"></a>
-<a href="#actual" title="Вакансии с рынка" aria-label="Вакансии с рынка" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
+<article hidden id="study" data-name="Учебный каталог" data-step="Вакансии с рынка" data-text="На этой вкладке остались учебные вакансии. Откройте карточку «Стажёр-разработчик»." data-action="Открыть вакансию" data-to="studyvac"><figure><img alt="Выбор источника" width="786" height="1746" draggable="false" src="concepts/06-study.png">
+<a href="#actual" aria-label="Вакансии с рынка" style="left:50.1272%;top:13.5166%;width:44.2748%;height:4.8110%"></a>
+<a href="#studyvac" aria-label="Учебная вакансия" style="left:4.5802%;top:36.3116%;width:90.8397%;height:26.6896%"></a>
+<a href="#actual" aria-label="Вакансии с рынка" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
 </figure></article>
-<article id="studyvac"><aside><div class="brand">оффер</div><h1>Учебная вакансия</h1><p>Отклик здесь учебный. Попробуйте дать голосовой ответ на вопрос о проверке поиска.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Учебная вакансия" width="393" height="873" src="concepts/07-studyvac.png">
-<a href="#study" title="Выбор источника" aria-label="Выбор источника" style="left:4.071%;top:5.269%;width:10.433%;height:4.696%"></a>
-<a href="#voice" title="Голосовое интервью" aria-label="Голосовое интервью" style="left:4.580%;top:78.809%;width:90.840%;height:6.529%"></a>
-<a href="#study" title="Выбор источника" aria-label="Выбор источника" style="left:4.580%;top:87.285%;width:90.840%;height:6.300%"></a>
+<article hidden id="studyvac" data-name="Учебная вакансия" data-step="Вакансии с рынка" data-text="На эту вакансию можно откликнуться для тренировки. Попробуйте ответить голосом на вопрос о проверке поиска." data-action="Ответить голосом" data-to="voice"><figure><img alt="Учебная вакансия" width="786" height="1746" draggable="false" src="concepts/07-studyvac.png">
+<a href="#study" aria-label="Выбор источника" style="left:4.0712%;top:5.2692%;width:10.4326%;height:4.6964%"></a>
+<a href="#voice" aria-label="Голосовое интервью" style="left:4.5802%;top:78.8087%;width:90.8397%;height:6.5292%"></a>
+<a href="#study" aria-label="Выбор источника" style="left:4.5802%;top:87.2852%;width:90.8397%;height:6.3001%"></a>
 </figure></article>
-<article id="source"><aside><div class="brand">оффер</div><h1>Внешняя ссылка</h1><p>Так выглядит переход к источнику вакансии. Для примера показано название портала без выхода из прототипа.</p><small>Концепция для следующей версии. Запись имитируется, доступ к микрофону не нужен.</small><nav><a href="#home">Первая стажировка</a><a href="#actual" aria-current="true">Рынок и голос</a></nav><label for="show">Подсветить кнопки</label><small>Чтобы вернуться на шаг, нажмите «Назад» в браузере.</small></aside><figure><img alt="Внешняя ссылка" width="393" height="873" src="concepts/08-source.png">
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:3.817%;top:5.498%;width:10.178%;height:4.582%"></a>
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:4.580%;top:67.812%;width:90.840%;height:9.278%"></a>
-<a href="#vac" title="Переход к работодателю" aria-label="Переход к работодателю" style="left:5.089%;top:88.774%;width:89.822%;height:6.415%"></a>
-</figure></article></body></html>
+<article hidden id="source" data-name="Сайт работодателя" data-step="Вакансии с рынка" data-text="Так выглядит переход к источнику вакансии. Для примера показано название портала без выхода из прототипа." data-action="К вакансии" data-to="vac"><figure><img alt="Внешняя ссылка" width="786" height="1746" draggable="false" src="concepts/08-source.png">
+<a href="#vac" aria-label="Переход к работодателю" style="left:3.8168%;top:5.4983%;width:10.1781%;height:4.5819%"></a>
+<a href="#vac" aria-label="Переход к работодателю" style="left:4.5802%;top:67.8121%;width:90.8397%;height:9.2784%"></a>
+<a href="#vac" aria-label="Переход к работодателю" style="left:5.0891%;top:88.7743%;width:89.8219%;height:6.4147%"></a>
+</figure></article></div>
+</div></main>
+<dialog aria-labelledby="modalHeading"><div class="mapheader"><h2 id="modalHeading">Все экраны</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="grid"><section><h3>Поиск стажировки</h3>
+<a href="#home">Мой путь</a>
+<a href="#jobs">Каталог</a>
+<a href="#git">Поиск по навыку</a>
+<a href="#filter">Фильтры вакансий</a>
+<a href="#filtered">Стажировка без опыта</a>
+<a href="#empty">Ничего не найдено</a>
+</section>
+<section><h3>Условия и отклик</h3>
+<a href="#detail">Учебная вакансия</a>
+<a href="#compare">Сравнение с резюме</a>
+<a href="#letter">Пробный отклик</a>
+<a href="#jr">Junior-разработчик</a>
+<a href="#dev">Разработчик приложений</a>
+</section>
+<section><h3>Собеседование</h3>
+<a href="#apps">Отклики</a>
+<a href="#chat">Собеседование</a>
+<a href="#hint">Подсказка к ответу</a>
+<a href="#sent">Конец беседы</a>
+<a href="#report">Разбор собеседования</a>
+<a href="#finished">Мой путь после тренировки</a>
+</section>
+<section><h3>Резюме</h3>
+<a href="#resume">Резюме</a>
+<a href="#wizard">Начнём с основ</a>
+<a href="#skills">Что ты умеешь</a>
+<a href="#exp">Опыт и обучение</a>
+<a href="#check">Проверь результат</a>
+<a href="#preview">Просмотр резюме</a>
+</section>
+<section><h3>Профиль и примеры</h3>
+<a href="#profile">Профиль</a>
+<a href="#darkprofile">Тёмная тема</a>
+<a href="#area">Направление</a>
+<a href="#import">Импорт файла</a>
+<a href="#example">Учебный пример</a>
+</section>
+<section><h3>Свои вакансии</h3>
+<a href="#own">Своя вакансия</a>
+<a href="#real">Реальные отклики</a>
+<a href="#tracking">Отклик в студию</a>
+<a href="#reject">Разбор отказа</a>
+</section>
+<h4>Концепции для следующих версий</h4>
+<section><h3>Вакансии с рынка</h3>
+<a href="#actual">Вакансии с рынка</a>
+<a href="#vac">Переход к работодателю</a>
+<a href="#source">Внешняя ссылка</a>
+<a href="#study">Выбор источника</a>
+<a href="#studyvac">Учебная вакансия</a>
+</section>
+<section><h3>Голосовая тренировка</h3>
+<a href="#voice">Голосовое интервью</a>
+<a href="#transcript">Проверка расшифровки</a>
+<a href="#follow">Обратная связь</a>
+</section></div></dialog>
+<script>const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pages=new Map($$('article').map(a=>[a.id,a])), modal=$('dialog');
+let key='home',visit=[],last='',timer,lit=false;
+const valid=k=>pages.has(k)?k:'home';
+const address=()=>valid(location.hash.slice(1));
+function render(k){
+ const a=pages.get(k);
+ for(const q of pages.values())q.hidden=q.id!==k;
+ key=k;
+ const info=a.dataset;
+ $('h1').textContent=info.name;
+ $('.step').textContent=info.step;
+ const label={home:'Алексей, 22 года · учебный пример · 1 из 11',voice:'Имитация записи · микрофон выключен',transcript:'Текст примера · микрофон выключен',studyvac:'Учебный пример · голосовой ответ',actual:'Концепция · вакансии с рынка',vac:'Концепция · вакансия с рынка',follow:'Концепция · разбор голосового ответа',chat:'Алексей, 22 года · ответ подготовлен',wizard:'Учебный пример · данные заполнены',import:'Пример PDF · файл уже выбран'};
+ $('.mobileNote').textContent=label[k]||info.step;
+ $('#story').textContent=info.text;
+ $('.primary span').textContent=info.action;
+ const prev=$('.previous');prev.hidden=!visit.length&&k==='home';
+ prev.title=visit.length?'Назад':'На главную';
+ prev.setAttribute('aria-label',prev.title);
+ $('.primary').title=info.action;
+ document.title=info.name+' · Оффер';
+ $$('.grid a').forEach(t=>{if(t.hash==='#'+k)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ const header=$('h1');header.style.fontSize='';
+ let size=parseFloat(getComputedStyle(header).fontSize);
+ while(header.clientWidth&&header.scrollWidth>header.clientWidth+1&&size>20){size-=1;header.style.fontSize=size+'px'}
+ if(modal.open)modal.close();
+ if(document.activeElement?.closest('article[hidden]'))document.activeElement.blur();
+ clearTimeout(timer);
+ $$('.flash').forEach(v=>v.classList.remove('flash'));
+}
+function go(k,reset=false){
+ k=valid(k);
+ if(reset)visit=[];
+ if(k===key&&!reset){if(modal.open)modal.close();return}
+ if(k!==key&&!reset){visit.push(key);if(visit.length>100)visit.shift()}
+ try{history.pushState({steps:visit.slice()},'','#'+k)}catch{location.hash=k}
+ render(k)
+}
+function back(){
+ if(visit.length&&history.state?.steps?.length){history.back();return}
+ if(key==='home'&&!visit.length)return;
+ const k=visit.pop()||'home';
+ try{history.replaceState({steps:visit.slice()},'','#'+k)}catch{location.hash=k}
+ render(k)
+}
+function destination(link){
+ const dest=link.hash.slice(1);
+ if(!link.closest('figure'))return dest;
+ const recent=(...names)=>visit.slice().reverse().find(item=>names.includes(item));
+ if(dest==='home'&&recent('finished'))return 'finished';
+ if(key==='voice'&&dest==='vac')return recent('studyvac','vac')||dest;
+ if(parseFloat(link.style.top)<16){
+  if(['detail','jr','dev','own'].includes(key)&&['jobs','git'].includes(dest))
+    return recent('filtered','git','jobs','empty')||dest;
+  if(key==='filter'&&dest==='jobs')return recent('git','jobs','filtered','empty')||dest;
+  if(key==='letter'&&dest==='detail')return recent('compare','detail')||dest;
+ }
+ return dest;
+}
+function menu(){modal.showModal();const p=$('.grid a[aria-current]');if(p){p.focus({preventScroll:true});modal.scrollTop=Math.max(0,p.offsetTop-modal.clientHeight/2)}}
+function next(){const target=pages.get(key).dataset.to;if(target==='menu')menu();else go(target)}
+document.addEventListener('click',e=>{
+ let target=e.target.closest('a[href^="#"]');
+ if(target){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go(destination(target),target.matches('.brand,dialog a[href="#home"]'));return}
+ if(e.target.closest('figure')&&!lit){const a=pages.get(key);a.classList.add('flash');clearTimeout(timer);timer=setTimeout(()=>a.classList.remove('flash'),1100)}
+});
+$('.tool').onclick=menu;$('.close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}});
+$('.jump').onclick=()=>go('home',true);
+$('.primary').onclick=next;$('.previous').onclick=back;
+function toggle(){lit=!lit;document.body.classList.toggle('lit',lit);$$('.toggle').forEach(t=>t.setAttribute('aria-pressed',String(lit)))}
+$$('.toggle').forEach(t=>t.onclick=toggle);
+document.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||e.ctrlKey||modal.open)return;
+ if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();back()}else if(e.key==='Home'){e.preventDefault();go('home',true)}else if(e.key==='?')toggle()});
+window.addEventListener('popstate',e=>{visit=Array.isArray(e.state?.steps)?e.state.steps.filter(k=>pages.has(k)):[];render(address())});
+window.addEventListener('hashchange',()=>{if(address()!==key){visit=[];render(address())}});
+window.addEventListener('resize',()=>{const title=$('h1');title.style.fontSize='';let size=parseFloat(getComputedStyle(title).fontSize);while(title.clientWidth&&title.scrollWidth>title.clientWidth+1&&size>20){size--;title.style.fontSize=size+'px'}});
+if(Array.isArray(history.state?.steps))visit=history.state.steps.filter(k=>pages.has(k));
+render(address());
+</script>
+</body></html>
