@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import ru.offer.app.data.JobAction
 import ru.offer.app.data.Resume
+import ru.offer.app.data.Vacancy
 import ru.offer.app.data.WireJson
 
 /** Bottom navigation tabs. */
@@ -39,7 +40,7 @@ enum class Tab(val title: String, val icon: ImageVector, val selectedIcon: Image
 /** A details page shown over the current tab. Back returns to the tab. */
 @Serializable
 sealed interface Screen {
-    @Serializable data class JobDetails(val jobId: String) : Screen
+    @Serializable data class JobDetails(val jobId: String, val preview: Vacancy? = null) : Screen
 
     @Serializable data class ResumeDetails(val resumeId: String, val version: Int) : Screen
 

@@ -70,7 +70,12 @@ private fun resolvePage(tab: Tab, screen: Screen?, state: CareerState, catalog: 
                     .find { it.id == screen.resumeId && it.version == screen.version }
                     ?.let(Page::ResumeDetails)
             is Screen.JobDetails ->
-                (catalog.jobs + state.jobs).find { it.id == screen.jobId }?.let(Page::JobDetails)
+                ((catalog.jobs + state.jobs).find { it.id == screen.jobId }
+                        ?: screen.preview?.let { listing ->
+                            state.jobs.find { listing.url.isNotBlank() && it.url == listing.url }
+                                ?: listing
+                        })
+                    ?.let(Page::JobDetails)
             null -> null
         }
     return details ?: Page.TabRoot(tab)
@@ -195,6 +200,10 @@ internal fun CurrentPage(
                 JobDetailsScreen(
                     job,
                     reports = state.reports.filter { it.jobId == job.id },
+                    onSave =
+                        if (job.id.startsWith("trudvsem-")) {
+                            { requireSignIn { vm.saveJob(job) } }
+                        } else null,
                     busy = busy,
                     modifier = modifier,
                     onBack = nav::closeScreen,
@@ -224,13 +233,23 @@ internal fun CurrentPage(
                         )
                     Tab.Jobs ->
                         catalogPages.SaveableStateProvider("jobs") {
+                            val results by vm.results.collectAsState()
                             JobsScreen(
                                 catalog,
                                 state.jobs,
                                 state.profile.direction,
                                 modifier,
                                 jobsListState,
-                                onOpen = { nav.open(Screen.JobDetails(it.id)) },
+                                results = results,
+                                onSearch = vm::searchVacancies,
+                                onOpen = {
+                                    nav.open(
+                                        Screen.JobDetails(
+                                            it.id,
+                                            it.takeIf { job -> job.id.startsWith("trudvsem-") },
+                                        )
+                                    )
+                                },
                                 onAdd = { openSheetSignedIn(Sheet.NewJob()) },
                             )
                         }

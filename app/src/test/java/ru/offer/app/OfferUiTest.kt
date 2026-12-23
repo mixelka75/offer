@@ -65,6 +65,7 @@ class OfferUiTest {
         launch()
         compose.onNodeWithText("Не знаю, кем работать").assertExists()
         openTab("Работы")
+        tap("Учебные")
         scrollTo("jobs-list", "Сотрудник ресторана")
         compose.onNodeWithText("Сотрудник ресторана").assertExists()
         openTab("Резюме")
@@ -77,6 +78,7 @@ class OfferUiTest {
     fun guestCanOpenVacanciesFromHome() {
         launch()
         tap("Вакансии")
+        tap("Учебные")
         scrollTo("jobs-list", "Сотрудник ресторана")
         compose.onNodeWithText("Сотрудник ресторана").assertIsDisplayed()
         assertEquals(0, api.aiCalls)
@@ -121,6 +123,7 @@ class OfferUiTest {
     fun tappingVacancyAndResumeContentsOpensDetails() {
         launch()
         openTab("Работы")
+        tap("Учебные")
         scrollTo("jobs-list", "Сотрудник ресторана")
         compose.onNodeWithText("Сотрудник ресторана").performTouchInput { click() }
         compose.onNodeWithText("Что понадобится").assertExists()
@@ -138,6 +141,7 @@ class OfferUiTest {
         val lastResume = vm.catalog.value.resumes.last().title
 
         openTab("Работы")
+        tap("Учебные")
         compose.onNodeWithText(lastJob).assertDoesNotExist()
         scrollTo("jobs-list", lastJob)
         compose.onNodeWithText(lastJob).performTouchInput { click() }

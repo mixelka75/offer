@@ -22,6 +22,8 @@ class ApiException(val code: Int, message: String) : Exception(message)
 interface OfferApi {
     fun catalog(): Catalog
 
+    fun vacancies(query: VacancyQuery, page: Int): VacancyPage
+
     fun signIn(login: String, password: String, register: Boolean): Auth
 
     fun signOut(token: String)
@@ -52,6 +54,8 @@ interface OfferApi {
 class HttpOfferApi(private val baseUrl: () -> String) : OfferApi {
 
     override fun catalog(): Catalog = get("/v1/catalog")
+
+    override fun vacancies(query: VacancyQuery, page: Int): VacancyPage = get(query.path(page))
 
     override fun signIn(login: String, password: String, register: Boolean): Auth =
         post(

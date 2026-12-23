@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +33,7 @@ import ru.offer.app.data.DraftStore
 import ru.offer.app.data.HttpOfferApi
 import ru.offer.app.data.JobAction
 import ru.offer.app.data.KeystoreSessionStore
+import ru.offer.app.data.Listing
 import ru.offer.app.data.LocalStore
 import ru.offer.app.data.OfferApi
 import ru.offer.app.data.RealApplication
@@ -38,6 +42,7 @@ import ru.offer.app.data.Resume
 import ru.offer.app.data.SessionStore
 import ru.offer.app.data.UsageInfo
 import ru.offer.app.data.Vacancy
+import ru.offer.app.data.VacancyQuery
 import ru.offer.app.data.WireJson
 import ru.offer.app.data.withUpdatedExamples
 import ru.offer.app.legacy.LegacyDataReader
@@ -67,6 +72,52 @@ constructor(
     private val _catalog = MutableStateFlow(bundledCatalog)
     val catalog: StateFlow<Catalog> = _catalog.asStateFlow()
 
+    data class SearchResults(
+        val query: VacancyQuery? = null,
+        val items: List<Listing> = emptyList(),
+        val total: Int = 0,
+        val nextPage: Int? = 0,
+        val loading: Boolean = false,
+        val failed: Boolean = false,
+    )
+
+    private val _results = MutableStateFlow(SearchResults())
+    val results = _results.asStateFlow()
+    private var searchJob: Job? = null
+
+    fun searchVacancies(query: VacancyQuery, more: Boolean = false) {
+        val current = _results.value
+        if (more && (query != current.query || current.loading)) return
+        if (!more && query == current.query && !current.failed) return
+        val base = if (more) current else SearchResults(query)
+        val page = base.nextPage ?: return
+        searchJob?.cancel()
+        _results.value = base.copy(loading = true, failed = false)
+        searchJob =
+            viewModelScope.launch {
+                try {
+                    if (page == 0 && query.search.isNotEmpty()) delay(300)
+                    val response = withContext(Dispatchers.IO) { api.vacancies(query, page) }
+                    val next = response.page + 1
+                    _results.value =
+                        SearchResults(
+                            query = query,
+                            items = (base.items + response.items).distinctBy { it.id },
+                            total = response.total,
+                            nextPage =
+                                next.takeIf {
+                                    response.items.isNotEmpty() &&
+                                        next * response.perPage < response.total
+                                },
+                        )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    _results.value = base.copy(loading = false, failed = true)
+                }
+            }
+    }
+
     private val _auth = MutableStateFlow(session.read())
     val auth: StateFlow<Auth?> = _auth.asStateFlow()
 
@@ -91,7 +142,13 @@ constructor(
     /** Own data from version 0.1 that can be transferred to the server, if any. */
     val legacyData: LegacyState? = runCatching { LegacyDataReader(app.filesDir).read() }.getOrNull()
 
-    var serverUrl: String by local::serverUrl
+    var serverUrl: String
+        get() = local.serverUrl
+        set(value) {
+            local.serverUrl = value
+            searchJob?.cancel()
+            _results.value = SearchResults()
+        }
 
     init {
         _auth.value?.let { auth -> local.cachedState(auth.userId)?.let { _state.value = it } }

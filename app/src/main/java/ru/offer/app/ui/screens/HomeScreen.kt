@@ -74,7 +74,6 @@ fun HomeScreen(
     val hasProfile = profile.skills.isNotBlank() || profile.experience.isNotBlank()
     val resumeCount = state.latestResumes().size
     val simulationCount = state.simulations.size
-    val totalJobs = catalog.jobs.size + state.jobs.size
 
     ScreenColumn(modifier) {
         HomeHeader(auth = auth, busy = busy, onRefresh = onRefresh, onOpenProfile = onOpenProfile)
@@ -100,7 +99,7 @@ fun HomeScreen(
             HomeLink(
                 icon = Tab.Jobs.icon,
                 title = "Вакансии",
-                detail = "В каталоге: $totalJobs",
+                detail = "Реальные вакансии и учебные примеры",
                 onClick = { onOpenTab(Tab.Jobs) },
             )
             HomeLink(

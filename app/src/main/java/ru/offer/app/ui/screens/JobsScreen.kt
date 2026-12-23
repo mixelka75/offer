@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -36,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,12 +51,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ru.offer.app.data.Catalog
 import ru.offer.app.data.Vacancy
+import ru.offer.app.data.VacancyQuery
+import ru.offer.app.ui.OfferViewModel
 import ru.offer.app.ui.components.Chips
 import ru.offer.app.ui.components.CompanyMark
 import ru.offer.app.ui.components.FloatingDockBottomPadding
 import ru.offer.app.ui.components.InfoNote
 import ru.offer.app.ui.components.OfferCard
 import ru.offer.app.ui.components.Pill
+import ru.offer.app.ui.components.SecondaryButton
 import ru.offer.app.ui.components.directionIcon
 import ru.offer.app.ui.theme.OfferTokens
 
@@ -71,9 +76,13 @@ fun JobsScreen(
     preferredDirection: String,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    results: OfferViewModel.SearchResults,
+    onSearch: (VacancyQuery, Boolean) -> Unit,
     onOpen: (Vacancy) -> Unit,
     onAdd: () -> Unit,
 ) {
+    var source by rememberSaveable { mutableStateOf("market") }
+    val market = source == "market"
     var search by rememberSaveable { mutableStateOf("") }
     var direction by
         rememberSaveable(preferredDirection) {
@@ -85,7 +94,15 @@ fun JobsScreen(
     var format by rememberSaveable { mutableStateOf("") }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
 
-    val jobs = remember(catalog.jobs, ownJobs) { ownJobs + catalog.jobs }
+    val query = VacancyQuery(search.trim(), direction, experience == "Без опыта")
+    LaunchedEffect(market, query) { if (market) onSearch(query, false) }
+    val pending = results.query != query
+    val jobs =
+        when (source) {
+            "mine" -> ownJobs.asReversed()
+            "training" -> catalog.jobs
+            else -> emptyList()
+        }
     val activeExtraFilters =
         (if (experience.isNotEmpty()) 1 else 0) + (if (format.isNotEmpty()) 1 else 0)
     val filtered =
@@ -129,7 +146,13 @@ fun JobsScreen(
                         color = colors.onSurface,
                     )
                     Pill(
-                        "${filtered.size}",
+                        if (!market) filtered.size.toString()
+                        else if (
+                            pending ||
+                                results.items.isEmpty() && (results.loading || results.failed)
+                        )
+                            "…"
+                        else results.total.toString(),
                         color = extra.softTile,
                         textColor = colors.onSurfaceVariant,
                     )
@@ -152,10 +175,52 @@ fun JobsScreen(
             }
         }
 
+        item("source") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = CircleShape,
+                color = extra.softTile,
+            ) {
+                Row(Modifier.padding(4.dp)) {
+                    listOf("market" to "Реальные", "training" to "Учебные", "mine" to "Мои")
+                        .forEach { (id, label) ->
+                            Surface(
+                                onClick = {
+                                    if (source != id) {
+                                        source = id
+                                        search = ""
+                                        experience = ""
+                                        format = ""
+                                        filtersOpen = false
+                                        direction = ""
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                shape = CircleShape,
+                                color =
+                                    if (source == id) extra.heroContainer
+                                    else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor =
+                                    if (source == id) extra.onHeroContainer
+                                    else colors.onSurfaceVariant,
+                            ) {
+                                Box(
+                                    Modifier.padding(vertical = 11.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                }
+            }
+        }
+
         item("search", "search") {
             UnifiedSearchBar(
                 value = search,
-                onChange = { search = it },
+                placeholder = if (market) "Название вакансии" else "Профессия, компания или навык",
+                onChange = { search = if (market) it.take(100) else it },
                 filtersOpen = filtersOpen,
                 activeFilters = activeExtraFilters,
                 onToggleFilters = { filtersOpen = !filtersOpen },
@@ -194,16 +259,22 @@ fun JobsScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant,
                         )
-                        Chips(experienceFilters, experience) { experience = it }
+                        Chips(
+                            if (market) experienceFilters.take(2) else experienceFilters,
+                            experience,
+                        ) {
+                            experience = it
+                        }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(
-                            "Формат",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                        Chips(formatFilters, format) { format = it }
-                    }
+                    if (!market)
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(
+                                "Формат",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                            Chips(formatFilters, format) { format = it }
+                        }
                 }
             }
         }
@@ -218,9 +289,40 @@ fun JobsScreen(
             }
         }
 
-        if (filtered.isEmpty()) {
+        if (market) {
+            if (!pending) {
+                items(results.items, key = { it.id }, contentType = { "listing" }) { listing ->
+                    val job = remember(listing) { listing.toVacancy() }
+                    VacancyTicketCard(job, listing.regionName) { onOpen(job) }
+                }
+            }
+            item("market-status") {
+                when {
+                    pending || results.loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    results.failed ->
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            InfoNote(
+                                "Не удалось загрузить вакансии. Проверь соединение или открой учебные примеры."
+                            )
+                            SecondaryButton("Повторить", Modifier.fillMaxWidth()) {
+                                onSearch(query, true)
+                            }
+                        }
+                    results.items.isEmpty() ->
+                        InfoNote("Вакансий не найдено. Измени запрос или фильтры.")
+                    results.nextPage != null ->
+                        SecondaryButton("Показать ещё", Modifier.fillMaxWidth()) {
+                            onSearch(query, true)
+                        }
+                }
+            }
+        } else if (filtered.isEmpty()) {
             item("empty", "note") {
-                InfoNote("Ничего не найдено. Измени фильтры или добавь свою вакансию.")
+                InfoNote(
+                    if (source == "mine" && ownJobs.isEmpty())
+                        "Сохрани вакансию из поиска или добавь свою."
+                    else "Ничего не найдено. Измени фильтры или запрос."
+                )
             }
         }
 
@@ -233,6 +335,7 @@ fun JobsScreen(
 @Composable
 private fun UnifiedSearchBar(
     value: String,
+    placeholder: String,
     onChange: (String) -> Unit,
     filtersOpen: Boolean,
     activeFilters: Int,
@@ -244,7 +347,7 @@ private fun UnifiedSearchBar(
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        placeholder = { Text("Профессия, компания или навык", color = colors.onSurfaceVariant) },
+        placeholder = { Text(placeholder, color = colors.onSurfaceVariant) },
         modifier = Modifier.fillMaxWidth(),
         leadingIcon = { Icon(Icons.Outlined.Search, null, tint = colors.onSurfaceVariant) },
         trailingIcon = {
@@ -290,7 +393,7 @@ private fun UnifiedSearchBar(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VacancyTicketCard(job: Vacancy, onOpen: () -> Unit) {
+private fun VacancyTicketCard(job: Vacancy, region: String? = null, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
     val isOwn = !job.educational
@@ -307,7 +410,19 @@ private fun VacancyTicketCard(job: Vacancy, onOpen: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(job.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    job.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!region.isNullOrBlank()) {
+                    Text(
+                        region,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
                 if (job.salary.isNotBlank()) {
                     Text(
                         job.salary.removePrefix("Учебный пример · ").replaceFirstChar {
@@ -319,15 +434,20 @@ private fun VacancyTicketCard(job: Vacancy, onOpen: () -> Unit) {
                 }
             }
             Pill(
-                text = if (isOwn) "Своя" else "Учебная",
+                text =
+                    when {
+                        region != null -> "Работа России"
+                        isOwn -> "Моя"
+                        else -> "Учебная"
+                    },
                 color = if (isOwn) extra.warningContainer else extra.infoContainer,
                 textColor = if (isOwn) extra.onWarningContainer else extra.onInfoContainer,
             )
         }
 
         if (job.experience.isNotBlank() || job.format.isNotBlank()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                verticalArrangement = Arrangement.spacedBy(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (job.experience.isNotBlank()) {

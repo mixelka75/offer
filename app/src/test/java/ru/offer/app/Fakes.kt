@@ -13,6 +13,8 @@ import ru.offer.app.data.OfferApi
 import ru.offer.app.data.Resume
 import ru.offer.app.data.SessionStore
 import ru.offer.app.data.UsageInfo
+import ru.offer.app.data.VacancyPage
+import ru.offer.app.data.VacancyQuery
 import ru.offer.app.data.WireJson
 
 /** In-memory server: stores profile and resume commands; AI is not configured. */
@@ -24,6 +26,8 @@ class FakeOfferApi(private val catalog: Catalog) : OfferApi {
         private set
 
     override fun catalog() = catalog
+
+    override fun vacancies(query: VacancyQuery, page: Int) = VacancyPage(emptyList(), 0, page, 20)
 
     override fun signIn(login: String, password: String, register: Boolean) =
         Auth("test-token", "ui-test", login)

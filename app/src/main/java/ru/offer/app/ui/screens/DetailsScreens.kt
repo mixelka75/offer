@@ -72,6 +72,7 @@ fun JobDetailsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
     onAction: (JobAction) -> Unit,
+    onSave: (() -> Unit)?,
     onOpenReport: (Report) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -84,7 +85,12 @@ fun JobDetailsScreen(
             onBack = onBack,
             trailing = {
                 Pill(
-                    text = if (isOwn) "Добавлена тобой" else "Учебная вакансия",
+                    text =
+                        when {
+                            onSave != null -> "Работа России"
+                            isOwn -> "Моя вакансия"
+                            else -> "Учебная вакансия"
+                        },
                     color = if (isOwn) extra.warningContainer else extra.infoContainer,
                     textColor = if (isOwn) extra.onWarningContainer else extra.onInfoContainer,
                 )
@@ -141,102 +147,112 @@ fun JobDetailsScreen(
                 }
 
                 PrimaryButton(
-                    "Пробный отклик и HR",
+                    if (onSave != null) "Сохранить в мои вакансии" else "Пробный отклик и HR",
                     Modifier.fillMaxWidth(),
                     enabled = !busy,
-                    icon = Icons.Outlined.Forum,
+                    icon = if (onSave != null) Icons.Outlined.BookmarkAdd else Icons.Outlined.Forum,
                     containerColor = extra.heroAccent,
                     contentColor = extra.onHeroAccent,
-                    onClick = { onAction(JobAction.Practice) },
+                    onClick = onSave ?: { onAction(JobAction.Practice) },
                 )
             }
 
-            Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    onClick = { onAction(JobAction.Compare) },
-                    enabled = !busy,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    shape = RoundedCornerShape(22.dp),
-                    color = extra.mintTile,
-                    contentColor = colors.onSurface,
+            if (onSave != null) {
+                InfoNote(
+                    "Сохрани вакансию, чтобы сравнить её с резюме или пройти пробное собеседование. Работодатель ничего не получит."
+                )
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(
-                        Modifier.fillMaxSize().padding(15.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
+                    Surface(
+                        onClick = { onAction(JobAction.Compare) },
+                        enabled = !busy,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        shape = RoundedCornerShape(22.dp),
+                        color = extra.mintTile,
+                        contentColor = colors.onSurface,
                     ) {
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(extra.cardSurface),
-                            contentAlignment = Alignment.Center,
+                        Column(
+                            Modifier.fillMaxSize().padding(15.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Icon(
-                                Icons.Outlined.AutoAwesome,
-                                null,
-                                Modifier.size(18.dp),
-                                tint = colors.primary,
-                            )
+                            Box(
+                                Modifier.size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(extra.cardSurface),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.AutoAwesome,
+                                    null,
+                                    Modifier.size(18.dp),
+                                    tint = colors.primary,
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "Чего мне не хватает?",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    "Сравнить с резюме",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                "Чего мне не хватает?",
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                "Сравнить с резюме",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
+                    }
+
+                    Surface(
+                        onClick = { onAction(JobAction.ReviewRejection) },
+                        enabled = !busy,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        shape = RoundedCornerShape(22.dp),
+                        color = extra.warmTile,
+                        contentColor = colors.onSurface,
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(15.dp),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Box(
+                                Modifier.size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(extra.cardSurface),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.ReportProblem,
+                                    null,
+                                    Modifier.size(18.dp),
+                                    tint = colors.tertiary,
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("Разобрать отказ", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "Возможные причины",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
 
-                Surface(
-                    onClick = { onAction(JobAction.ReviewRejection) },
-                    enabled = !busy,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    shape = RoundedCornerShape(22.dp),
-                    color = extra.warmTile,
-                    contentColor = colors.onSurface,
-                ) {
-                    Column(
-                        Modifier.fillMaxSize().padding(15.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(extra.cardSurface),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Outlined.ReportProblem,
-                                null,
-                                Modifier.size(18.dp),
-                                tint = colors.tertiary,
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Разобрать отказ", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "Возможные причины",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                    }
+                if (isOwn) {
+                    SecondaryButton(
+                        "Сохранить реальный отклик",
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy,
+                        icon = Icons.Outlined.BookmarkAdd,
+                        onClick = { onAction(JobAction.TrackApplication) },
+                    )
                 }
-            }
-
-            if (isOwn) {
-                SecondaryButton(
-                    "Сохранить реальный отклик",
-                    Modifier.fillMaxWidth(),
-                    enabled = !busy,
-                    icon = Icons.Outlined.BookmarkAdd,
-                    onClick = { onAction(JobAction.TrackApplication) },
-                )
             }
 
             if (job.description.isNotBlank()) {
