@@ -11,6 +11,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -31,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.EventNote
@@ -80,6 +82,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
@@ -453,7 +456,9 @@ fun DetailTopBar(
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
-    Column(modifier.fillMaxWidth().background(colors.surface)) {
+    BoxWithConstraints(modifier.fillMaxWidth().background(colors.surface)) {
+        // Leave room for the actions when large text would squeeze them off screen.
+        val iconOnly = maxWidth < 140.dp + 185.dp * LocalDensity.current.fontScale
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -466,11 +471,18 @@ fun DetailTopBar(
                 contentColor = colors.onSurface,
                 border = BorderStroke(1.dp, extra.cardBorder),
             ) {
-                Text(
-                    backText,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                if (iconOnly) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        backText.removePrefix("← "),
+                        Modifier.padding(12.dp),
+                    )
+                } else
+                    Text(
+                        backText,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
             }
             Spacer(Modifier.weight(1f))
             trailing?.invoke()

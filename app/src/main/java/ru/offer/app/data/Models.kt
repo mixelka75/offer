@@ -193,16 +193,19 @@ enum class JobAction(val wireName: String) {
     TrackApplication("application"),
 }
 
-fun Resume.asText() =
+internal fun Resume.sections() =
     listOf(
-            name,
-            title,
-            contacts,
-            "О СЕБЕ\n$summary",
-            "НАВЫКИ\n$skills",
-            "ОПЫТ\n$experience",
-            "ОБРАЗОВАНИЕ\n$education",
+            "О себе" to summary,
+            "Навыки" to skills,
+            "Опыт" to experience,
+            "Образование" to education,
         )
+        .filter { (_, text) -> text.isNotBlank() }
+
+fun Resume.asText() =
+    (listOf(name, title, contacts) +
+            sections().map { (heading, text) -> "${heading.uppercase()}\n${text.trim()}" })
+        .map { it.trim() }
         .filter { it.isNotBlank() }
         .joinToString("\n\n")
 

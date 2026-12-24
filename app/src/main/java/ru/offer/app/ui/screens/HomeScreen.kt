@@ -151,6 +151,30 @@ fun HomeScreen(
 }
 
 @Composable
+internal fun OfferWordmark() {
+    val extra = OfferTokens.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = extra.heroContainer,
+            contentColor = extra.heroAccent,
+        ) {
+            Icon(Icons.Outlined.NorthEast, null, Modifier.padding(8.dp).size(18.dp))
+        }
+        Text(
+            "оффер",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.8).sp,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
 private fun HomeHeader(
     auth: Auth?,
     busy: Boolean,
@@ -164,25 +188,7 @@ private fun HomeHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = extra.heroContainer,
-                contentColor = extra.heroAccent,
-            ) {
-                Icon(Icons.Outlined.NorthEast, null, Modifier.padding(8.dp).size(18.dp))
-            }
-            Text(
-                "оффер",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.8).sp,
-                color = colors.onSurface,
-            )
-        }
+        OfferWordmark()
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

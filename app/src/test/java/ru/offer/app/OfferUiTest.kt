@@ -38,7 +38,7 @@ class OfferUiTest {
     private lateinit var api: FakeOfferApi
     private lateinit var local: LocalStore
 
-    private fun launch(signedIn: Boolean = false) {
+    private fun launch(signedIn: Boolean = false, intro: Boolean = false) {
         val app = ApplicationProvider.getApplicationContext<Application>()
         local = LocalStore(app)
         local.drafts("ui-test").clear()
@@ -46,7 +46,7 @@ class OfferUiTest {
         val session =
             MemorySessionStore(if (signedIn) Auth("test-token", "ui-test", "tester") else null)
         vm = OfferViewModel(app, local, session, api)
-        compose.setContent { OfferTheme { OfferApp(vm) } }
+        compose.setContent { OfferTheme { OfferApp(vm, showIntroInitially = intro) } }
         compose.waitUntil(10_000) { !vm.busy.value }
         compose.waitForIdle()
     }
@@ -59,6 +59,22 @@ class OfferUiTest {
 
     private fun tap(text: String) =
         compose.onNodeWithText(text).assertIsDisplayed().performTouchInput { click() }
+
+    @Test
+    fun introCanBeCompletedAndReplayedFromProfileWithoutSigningIn() {
+        launch(intro = true)
+        compose.onNodeWithText("Потренируйся перед собеседованием").assertIsDisplayed()
+        tap("Дальше")
+        compose.onNodeWithText("Подготовь резюме под вакансию").assertIsDisplayed()
+        tap("Дальше")
+        compose.onNodeWithText("Узнай, что улучшить").assertIsDisplayed()
+        tap("Начать")
+        openTab("Профиль")
+        tap("Как работает Оффер")
+        tap("Пропустить")
+        compose.onNodeWithText("Как работает Оффер").assertIsDisplayed()
+        assertEquals(0, api.aiCalls)
+    }
 
     @Test
     fun guestCanExploreNonTechnicalCareersWithoutAI() {

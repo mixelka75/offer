@@ -28,19 +28,17 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,6 +47,7 @@ import ru.offer.app.data.Report
 import ru.offer.app.data.Resume
 import ru.offer.app.data.Vacancy
 import ru.offer.app.data.isExample
+import ru.offer.app.ui.ResumeExportActions
 import ru.offer.app.ui.components.CompanyMark
 import ru.offer.app.ui.components.DetailTopBar
 import ru.offer.app.ui.components.InfoNote
@@ -61,7 +60,6 @@ import ru.offer.app.ui.components.ScreenColumn
 import ru.offer.app.ui.components.SecondaryButton
 import ru.offer.app.ui.components.SectionTitle
 import ru.offer.app.ui.components.TonalActionButton
-import ru.offer.app.ui.shareResume
 import ru.offer.app.ui.theme.OfferTokens
 
 @Composable
@@ -362,6 +360,7 @@ private fun HeroFact(label: String, value: String, modifier: Modifier = Modifier
 fun ResumeDetailsScreen(
     resume: Resume,
     versions: List<Resume>,
+    snackbar: SnackbarHostState,
     busy: Boolean,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
@@ -370,7 +369,6 @@ fun ResumeDetailsScreen(
     onOpenVersion: (Int) -> Unit,
     onWriteOwn: () -> Unit,
 ) {
-    val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val extra = OfferTokens.colors
 
@@ -386,50 +384,7 @@ fun ResumeDetailsScreen(
                         textColor = extra.onInfoContainer,
                     )
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Surface(
-                            onClick = { shareResume(context, resume, asPdf = true) },
-                            shape = CircleShape,
-                            color = extra.cardSurface,
-                            contentColor = colors.onSurface,
-                            border = BorderStroke(1.dp, extra.cardBorder),
-                        ) {
-                            Row(
-                                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.PictureAsPdf,
-                                    null,
-                                    Modifier.size(15.dp),
-                                    tint = colors.primary,
-                                )
-                                Text("PDF", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
-                        Surface(
-                            onClick = { shareResume(context, resume, asPdf = false) },
-                            shape = CircleShape,
-                            color = extra.cardSurface,
-                            contentColor = colors.onSurface,
-                            border = BorderStroke(1.dp, extra.cardBorder),
-                        ) {
-                            Row(
-                                Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Share,
-                                    null,
-                                    Modifier.size(15.dp),
-                                    tint = colors.primary,
-                                )
-                                Text("Текст", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
-                    }
+                    ResumeExportActions(resume, snackbar)
                 }
             },
         )

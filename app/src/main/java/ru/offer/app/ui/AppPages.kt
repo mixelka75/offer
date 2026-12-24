@@ -4,6 +4,7 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,12 +92,14 @@ internal fun CurrentPage(
     auth: Auth?,
     busy: Boolean,
     drafts: DraftStore,
+    snackbar: SnackbarHostState,
     modifier: Modifier,
     dynamicColor: Boolean,
     onDynamicColorChange: (Boolean) -> Unit,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     allowServerEdit: Boolean = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "phone",
+    onShowIntro: () -> Unit,
 ) {
     // Catalog filters and scroll positions survive opening details and switching tabs.
     val catalogPages = rememberSaveableStateHolder()
@@ -170,6 +173,7 @@ internal fun CurrentPage(
                 val resume = page.resume
                 ResumeDetailsScreen(
                     resume,
+                    snackbar = snackbar,
                     versions = state.resumes.filter { it.id == resume.id },
                     busy = busy,
                     modifier = modifier,
@@ -311,6 +315,7 @@ internal fun CurrentPage(
                             serverUrl = vm.serverUrl.takeIf { allowServerEdit },
                             modifier = modifier,
                             onSignIn = { nav.sheet = Sheet.Login },
+                            onShowIntro = onShowIntro,
                             onEditProfile = { nav.sheet = Sheet.Profile },
                             onSignOut = vm::signOut,
                             onImportLegacyData = vm::importLegacyData,

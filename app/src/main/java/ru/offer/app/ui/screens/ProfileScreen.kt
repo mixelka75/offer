@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PersonOutline
@@ -71,6 +72,7 @@ fun ProfileScreen(
     serverUrl: String?,
     modifier: Modifier = Modifier,
     onSignIn: () -> Unit,
+    onShowIntro: () -> Unit,
     onEditProfile: () -> Unit,
     onSignOut: () -> Unit,
     onImportLegacyData: () -> Unit,
@@ -121,6 +123,14 @@ fun ProfileScreen(
                     )
                 }
             }
+        }
+
+        OfferCard(contentPadding = PaddingValues(0.dp), verticalSpacing = 0.dp) {
+            SettingsRow(
+                icon = Icons.Outlined.Explore,
+                title = "Как работает Оффер",
+                onClick = onShowIntro,
+            )
         }
 
         SectionTitle("Оформление")

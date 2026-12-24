@@ -54,6 +54,9 @@ class MainActivity : ComponentActivity() {
                 OfferApp(
                     vm = viewModel(),
                     sharedText = sharedText,
+                    showIntroInitially =
+                        sharedText.isNullOrBlank() && !preferences.getBoolean("intro_seen", false),
+                    onIntroFinished = { preferences.edit().putBoolean("intro_seen", true).apply() },
                     dynamicColor = dynamicColor,
                     onDynamicColorChange = { enabled ->
                         dynamicColor = enabled

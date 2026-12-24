@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.util.UUID
 import ru.offer.app.data.LocalStore
+import ru.offer.app.ui.screens.OnboardingScreen
 import ru.offer.app.ui.theme.OfferTokens
 import ru.offer.app.ui.theme.ThemeMode
 
@@ -55,6 +56,8 @@ import ru.offer.app.ui.theme.ThemeMode
 fun OfferApp(
     vm: OfferViewModel,
     sharedText: String? = null,
+    showIntroInitially: Boolean = false,
+    onIntroFinished: () -> Unit = {},
     dynamicColor: Boolean = false,
     onDynamicColorChange: (Boolean) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.System,
@@ -73,6 +76,15 @@ fun OfferApp(
     val drafts = remember(auth?.userId) { vm.drafts(auth?.userId ?: LocalStore.GUEST) }
     val snackbar = remember { SnackbarHostState() }
     var sharedTextHandled by rememberSaveable { mutableStateOf(false) }
+
+    var showIntro by rememberSaveable { mutableStateOf(showIntroInitially) }
+    if (showIntro) {
+        OnboardingScreen {
+            showIntro = false
+            onIntroFinished()
+        }
+        return
+    }
 
     LaunchedEffect(message) {
         message?.let {
@@ -123,12 +135,14 @@ fun OfferApp(
                     auth,
                     busy,
                     drafts,
+                    snackbar,
                     Modifier.weight(1f).fillMaxWidth(),
                     dynamicColor,
                     onDynamicColorChange,
                     themeMode,
                     onThemeModeChange,
                     allowServerEdit,
+                    onShowIntro = { showIntro = true },
                 )
             }
 
